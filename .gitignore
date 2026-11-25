@@ -1,0 +1,30 @@
+
+# Frontend
+node_modules/
+dist/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Novel data - never commit
+/data/*
+!/data/.gitkeep
+
+# Backups
+/backups/*
+!/backups/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
