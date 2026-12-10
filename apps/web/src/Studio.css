@@ -1,0 +1,75 @@
+body{margin:0}
+.ns,.nsRail{font:14px/1.6 "Segoe UI","Microsoft Yahei",sans-serif;color:#293e34}
+.ns{height:100dvh;display:flex;background:#fff;overflow:hidden}
+.ns *,.nsRail{box-sizing:border-box}
+.ns button,.ns select,.nsRail button{font:inherit;color:inherit;background:transparent;border:none;border-radius:9px;padding:7px 10px;cursor:pointer}
+.ns button:hover,.nsRail button:hover,.ns .active,.nsRail [aria-current]{background:#dfe9df;color:#264831}
+.ns button:disabled,.ns select:disabled,.nsRail button:disabled{opacity:.48;cursor:default}
+.nsRail,.nsSide,.nsChat,.nsRight{display:flex;flex-direction:column;min-width:0}
+.nsRail{flex:0 0 66px;position:sticky;top:0;height:100dvh;background:#eaf0e9;align-items:center;gap:9px;padding-top:18px;border-right:1px solid #dde5dc}
+.nsRail b,.ns .nsSend,.ns .nsOk,.ns .newChat{background:#456650;color:white}
+.nsRail b{font: bold 23px/36px Georgia;text-align:center;width:36px;border-radius:11px;margin-bottom:16px}
+.nsRail button{display:grid;justify-items:center;font-size:12px;gap:4px;width:51px}
+.nsSide{flex:0 0 clamp(190px,17vw,264px);background:#f5f7f3;border-right:1px solid #e5eae4;overflow:auto;padding:21px 14px;gap:3px}
+.nsSide strong{font-size:19px;padding:0 8px 20px}
+.nsSide button,.ns header strong,.nsBox button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;flex-shrink:0}
+.nsSide h4,.ns small{color:#728077;font-size:12px;font-weight:400}
+.nsSide h4{margin:24px 10px 6px}
+.nsSide small{padding-left:10px}
+.nsChat{flex:1}
+.ns header{display:flex;align-items:center;min-height:66px;padding:0 20px;border-bottom:1px solid #edf0eb;gap:5px}
+.ns header strong{margin-right:auto;min-width:0;flex-shrink:1;font-size:16px}
+.ns header button{font-size:13px;white-space:nowrap}
+.nsChat section{flex:1;overflow:auto;padding:16px 6%}
+.nsWelcome{text-align:center;margin: min(18vh,160px) auto 0}
+.nsWelcome span{font:52px Georgia;color:#53795d}
+.nsWelcome h2{font-size:26px;margin:10px 0}
+.nsWelcome p,.nsRight p{color:#748078}
+.nsWelcome button{border:1px solid #dfe6de;margin:6px 4px;font-size:13px}
+.ns article{max-width:760px;margin:16px auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85}
+.ns article button{font-size:12px;color:#507356}
+.ns .user{text-align:right}
+.ns .user div{background:#eef4ed;padding:10px 16px;border-radius:14px;text-align:left;width:fit-content;margin-left:auto;max-width:88%}
+.ns footer{width:92%;max-width:800px;margin:0 auto;padding:10px 0 16px;text-align:center}
+.ns footer p,.ns [role=alert]{color:#a04434}
+.nsBox{border:1px solid #d6dfd6;box-shadow:0 4px 22px #2444260b;border-radius:20px;padding:14px;margin-bottom:9px}
+.nsBox:focus-within{border-color:#87a48d}
+.ns textarea{display:block;border:0;outline:0;resize:none;font:15px/1.9 inherit;font-family:inherit;font-size:15px;line-height:1.9;color:inherit;width:100%;background:none}
+.nsBox textarea{height:80px}
+.nsBox>div{display:flex;align-items:center;font-size:13px}
+.nsBox select{background:#f1f5ef;max-width:40%}
+.nsBox button{flex-shrink:1}
+.ns .nsSend{font:22px/36px sans-serif;border-radius:50%;width:36px;flex:none;text-align:center;padding:0;margin-left:auto}
+.nsRight{flex:0 0 33%;border-left:1px solid #e5eae4;background:#fcfcfa}
+.nsRight>textarea{flex:1;padding:25px;font-size:16px;line-height:2.1}
+.nsRight>small{padding:16px}
+.nsRight>div{overflow:auto;padding:22px;overflow-wrap:anywhere}
+.nsRight input{display:block;width:100%;padding:10px;margin:6px 0 18px;border:1px solid #ccd7cc;border-radius:8px}
+.nsMenu{display:none}
+@media(max-width:1000px){
+.nsRight{position:fixed;inset:0 0 0 auto;width:min(410px,92vw);box-shadow:-6px 0 32px #0001;z-index:4}
+}
+@media(max-width:760px){
+.nsMenu{display:block}
+.nsSide{display:none}
+.nsSide.expanded{display:flex;position:fixed;inset:66px 0 0 56px;z-index:3}
+.nsRail{flex-basis:56px}
+.ns header{padding:0 5px}
+.ns header button{padding:6px}
+.nsWelcome{margin-top:6vh}
+.nsWelcome h2{font-size:21px}
+.nsBox{padding:9px}
+.nsBox button,.nsBox select{padding:6px;font-size:12px}
+}
+.nsTasks{display:flex;gap:3px;align-items:center;font-size:13px;margin:0 0 7px;flex-wrap:wrap}
+.nsTasks button{padding:4px 9px}
+.nsChat details{color:#496653;font-size:13px;background:#f5f8f4;border-radius:9px;padding:8px 12px;margin:8px 0}
+.nsChat summary{cursor:pointer}
+.nsProposal>div{padding:14px;display:block}
+.nsProposal header{padding:0;justify-content:space-between}
+.nsProposal h1,.nsProposal h2{font-size:16px}
+.nsProposal .panel{margin-top:10px;padding:12px}
+.nsProposal .primary-button{background:#456650;color:white}
+.nsProposal .candidate-label input{width:auto;margin:5px}
+.nsProposal blockquote{margin:8px 0;white-space:pre-wrap}
+.nsKey{margin:18px 0}.nsKey input{margin-bottom:4px}.nsKey button{color:#974a40;font-size:12px;margin-left:8px}

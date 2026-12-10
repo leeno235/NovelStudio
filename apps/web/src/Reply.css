@@ -1,0 +1,46 @@
+.nsChat article.assistant{white-space:normal;min-width:0;margin:26px auto 36px}
+.replyByline,.replyActions,.codeBar,.ns .replyActions button,.ns .codeBar button{display:flex;align-items:center}
+.replyByline{gap:9px;font-size:12px;font-weight:550;color:#5d7366;margin-bottom:13px}
+.replyByline>span{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#446650;color:white;font:bold 16px Georgia}
+.replyBody{font:16px/1.86 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#27332d;letter-spacing:.008em;overflow-wrap:anywhere}
+.replyBody :is(h1,h2,h3,h4,h5,h6){font-weight:650;line-height:1.45;color:#1b3025;margin:1.45em 0 .6em;letter-spacing:-.015em;text-wrap:pretty}
+.replyBody h1{font-size:1.48em}
+.replyBody h2{font-size:1.27em}
+.replyBody h3{font-size:1.12em}
+.replyBody :is(h4,h5,h6){font-size:1em}
+.replyBody strong{font-weight:650;color:#192f22}
+.replyBody p{margin:.8em 0;white-space:pre-wrap}
+.replyBody :is(ul,ol){margin:.65em 0;padding-inline-start:1.6em}
+.replyBody li{padding-left:.23em;margin:.3em 0}
+.replyBody li::marker{color:#4b7057;font-weight:600}
+.replyBody li :is(p,ul,ol){margin:.32em 0}
+.replyBody .task-list-item{list-style:none}
+.replyBody input[type=checkbox]{margin-left:-1.4em;accent-color:#4b7057}
+.replyBody blockquote{margin:1em 0;padding:.55em 1.1em;border-left:3px solid #86a38b;border-radius:0 8px 8px 0;background:#f4f7f3;color:#455b4e}
+.replyBody hr{border:0;border-top:1px solid #dfe6df;margin:1.6em 0}
+.replyBody a{color:#2e6848;text-decoration:underline;text-decoration-color:#93b6a0;text-underline-offset:3px}
+.replyBody a:hover{text-decoration-color:currentColor}
+.replyBody :is(code,pre){font-family:Consolas,"Cascadia Code",monospace;letter-spacing:0}
+.replyBody :not(pre)>code{font-size:.91em;background:#eef2ee;color:#345341;border-radius:5px;padding:.13em .36em}
+.replyTable,.replyCode{margin:1em 0;border-radius:12px;border:1px solid #dfe6df;overflow:hidden;max-width:100%}
+.replyTable{overflow-x:auto}
+.replyTable table{border-collapse:collapse;width:100%;font-size:.91em;line-height:1.65;text-align:left}
+.replyTable th,.replyTable td{padding:10px 14px;min-width:6em;vertical-align:top;overflow-wrap:break-word}
+.replyTable th{background:#f0f5ef;color:#314a38;font-weight:600}
+.replyTable td{border-top:1px solid #e5eae5}
+.replyTable tbody tr:hover{background:#f8faf7}
+.replyTable :is(th,td)+:is(th,td){border-left:1px solid #e5eae5}
+.replyCode{background:#f7f9f7}
+.codeBar{padding:5px 12px 5px 16px;justify-content:space-between;background:#eff3ef;border-bottom:1px solid #e0e6e0;font-size:12px;color:#526458}
+.replyCode pre{font-size:14px;line-height:1.65;margin:0;padding:15px 17px;white-space:pre;overflow-x:auto;tab-size:4}
+.replyCode .hljs-comment,.replyCode .hljs-quote{color:#65766a;font-style:italic}
+.replyCode :is(.hljs-keyword,.hljs-selector-tag,.hljs-literal){color:#80468c}
+.replyCode :is(.hljs-string,.hljs-attr,.hljs-addition){color:#216644}
+.replyCode :is(.hljs-title,.hljs-built_in,.hljs-name){color:#1e588a}
+.replyCode :is(.hljs-number,.hljs-params,.hljs-variable,.hljs-deletion){color:#9b471d}
+.replyBody>:first-child,.replyBody blockquote>:first-child{margin-top:0}
+.replyBody>:last-child,.replyBody blockquote>:last-child{margin-bottom:0}
+.replyActions{flex-wrap:wrap;margin:10px 0 0 -6px;gap:4px}
+.ns .replyActions button,.ns .codeBar button{gap:5px;color:#64766b;font-size:12px;padding:5px 7px}
+.ns .replyActions button:hover,.ns .codeBar button:hover{color:#264831;background:#edf3ec}
+@media(max-width:760px){.replyBody{font-size:15px}.replyTable :is(th,td){padding:8px 10px}.nsChat article.assistant{margin:20px auto 26px}}

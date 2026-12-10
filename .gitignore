@@ -25,6 +25,10 @@ __pycache__/
 .vscode/
 .idea/
 
+# Manual copies and one-off migration dumps
+*.bak
+*.db
+
 # System
 .DS_Store
 Thumbs.db

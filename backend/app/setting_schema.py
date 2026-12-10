@@ -1,0 +1,144 @@
+import sqlite3
+
+
+def create_setting_tables(conn: sqlite3.Connection) -> None:
+    """Create the first MVP's setting tables in the caller's transaction."""
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS setting_inputs (
+            id INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            original_text TEXT NOT NULL CHECK (length(trim(original_text)) > 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (project_id, id)
+        )
+    """)
+
+    # Candidates can still require clarification, so extracted fields may be absent.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS setting_candidates (
+            id INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL,
+            input_id INTEGER NOT NULL,
+            subject TEXT,
+            attribute TEXT,
+            value TEXT,
+            clarification TEXT,
+            FOREIGN KEY (project_id, input_id)
+                REFERENCES setting_inputs(project_id, id) ON DELETE CASCADE
+        )
+    """)
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS setting_candidates_by_input
+        ON setting_candidates (project_id, input_id)
+    """)
+
+    # Commit the authorized plan before applying it so recovery can reuse its ID.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS setting_submissions (
+            id TEXT PRIMARY KEY NOT NULL,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            authorized_plan_json TEXT NOT NULL,
+            authorized_at TEXT NOT NULL,
+            applied_at TEXT,
+            last_error TEXT,
+            UNIQUE (project_id, id)
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS settings (
+            id INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            input_id INTEGER NOT NULL,
+            submission_id TEXT NOT NULL,
+            subject TEXT NOT NULL CHECK (length(trim(subject)) > 0),
+            attribute TEXT NOT NULL CHECK (length(trim(attribute)) > 0),
+            value TEXT NOT NULL CHECK (length(trim(value)) > 0),
+            version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+            UNIQUE (project_id, id),
+            FOREIGN KEY (project_id, input_id)
+                REFERENCES setting_inputs(project_id, id),
+            FOREIGN KEY (project_id, submission_id)
+                REFERENCES setting_submissions(project_id, id)
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS setting_history (
+            project_id INTEGER NOT NULL,
+            setting_id INTEGER NOT NULL,
+            version INTEGER NOT NULL CHECK (version >= 1),
+            input_id INTEGER NOT NULL,
+            submission_id TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            attribute TEXT NOT NULL,
+            value TEXT NOT NULL,
+            PRIMARY KEY (project_id, setting_id, version),
+            FOREIGN KEY (project_id, setting_id)
+                REFERENCES settings(project_id, id) ON DELETE CASCADE,
+            FOREIGN KEY (project_id, input_id)
+                REFERENCES setting_inputs(project_id, id),
+            FOREIGN KEY (project_id, submission_id)
+                REFERENCES setting_submissions(project_id, id)
+        )
+    """)
+
+    if "section" not in {row[1] for row in conn.execute("PRAGMA table_info(setting_inputs)")}:
+        conn.execute("ALTER TABLE setting_inputs ADD COLUMN section TEXT NOT NULL DEFAULT '人物'")
+
+    # These columns also upgrade databases initialized before extraction was added.
+    if "extracted_at" not in {row[1] for row in conn.execute("PRAGMA table_info(setting_inputs)")}:
+        conn.execute("ALTER TABLE setting_inputs ADD COLUMN extracted_at TEXT")
+    if "accepted_at" not in {row[1] for row in conn.execute("PRAGMA table_info(setting_candidates)")}:
+        conn.execute("ALTER TABLE setting_candidates ADD COLUMN accepted_at TEXT")
+
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS settings_by_subject_and_attribute
+        ON settings (project_id, subject COLLATE NOCASE, attribute COLLATE NOCASE)
+    """)
+
+    if "deleted_at" not in {row[1] for row in conn.execute("PRAGMA table_info(settings)")}:
+        conn.execute("ALTER TABLE settings ADD COLUMN deleted_at TEXT")
+
+    # Entity identity is independent of the spelling recorded in a proposition.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS entities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            section TEXT NOT NULL,
+            name TEXT NOT NULL COLLATE NOCASE,
+            UNIQUE(project_id,id)
+        )
+    """)
+    conn.execute("CREATE INDEX IF NOT EXISTS entity_names ON entities(project_id,section,name)")
+    if "entity_id" not in {r[1] for r in conn.execute("PRAGMA table_info(settings)")}:
+        conn.execute("ALTER TABLE settings ADD COLUMN entity_id INTEGER REFERENCES entities(id)")
+        conn.execute("""
+            INSERT INTO entities(project_id,section,name)
+            SELECT s.project_id,i.section,s.subject FROM settings s
+            JOIN setting_inputs i ON i.id=s.input_id AND i.project_id=s.project_id
+            GROUP BY s.project_id,i.section,s.subject COLLATE NOCASE
+        """)
+        conn.execute("""
+            UPDATE settings SET entity_id=(
+                SELECT e.id FROM entities e JOIN setting_inputs i ON i.section=e.section
+                WHERE e.project_id=settings.project_id AND i.id=settings.input_id
+                AND e.name=settings.subject
+            )
+        """)
+        if conn.execute("SELECT 1 FROM settings WHERE entity_id IS NULL").fetchone():
+            raise sqlite3.IntegrityError("Unresolved legacy subject")
+    conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS active_entity_attribute
+                    ON settings(project_id,entity_id,attribute COLLATE NOCASE)
+                    WHERE deleted_at IS NULL""")
+    for action in ("INSERT", "UPDATE"):
+        conn.execute(f"""
+            CREATE TRIGGER IF NOT EXISTS validate_entity_{action}
+            BEFORE {action} ON settings
+            WHEN NOT EXISTS (
+                SELECT 1 FROM entities e JOIN setting_inputs i
+                ON i.project_id=e.project_id AND i.section=e.section
+                WHERE e.project_id=NEW.project_id AND e.id=NEW.entity_id AND i.id=NEW.input_id
+            )
+            BEGIN SELECT RAISE(ABORT,'invalid entity binding'); END
+        """)

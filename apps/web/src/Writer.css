@@ -1,0 +1,42 @@
+.writer{display:flex;flex:0 0 clamp(380px,35vw,680px);flex-direction:column;min-width:0;background:#fcfdfb;border-left:1px solid #dfe6dd}
+.ns .writer header{padding:0 12px;gap:3px}
+.ns .writer header strong{text-align:center;flex:1;font-size:14px}
+.writerLayout,.writerShelf,.writerPage,.writerEmpty{display:flex;flex-direction:column;min-height:0;min-width:0}
+.writerLayout,.writerPage,.writerEmpty{flex:1}
+.writerShelf{padding:12px 16px;background:#f7f9f6;border-bottom:1px solid #e2e8e1;max-height:36%}
+.writerTabs,.writerItem,.writerPick,.writerFoot,.writerTools{display:flex;align-items:center;gap:4px}
+.writerTabs{margin-bottom:6px}
+.ns .writerTabs button{font-size:13px;flex:1;padding:5px 4px;white-space:nowrap}
+.ns .writerTabs button[aria-pressed=true]{background:#e0ebdf;font-weight:600;color:#30523b}
+.writerList{overflow-y:auto;min-height:0;scrollbar-width:thin}
+.writerItem{border-radius:8px;margin:2px 0}
+.writerItem.chosen{background:white;box-shadow:inset 0 0 0 1px #d6e3d5}
+.ns .writerItem button{padding:6px;font-size:13px}
+.ns .writerPick{min-width:0;flex:1;gap:9px;text-align:left}
+.writerPick span,.writerFoot,.writerTools{font-size:12px;color:#728076}
+.writerPick b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ns .writerNew{font-size:13px;padding:5px;color:#42684c;margin-top:5px}
+.writerPage{padding:0 6%;background:#fff}
+.writerTools{margin:13px 0 6px;flex-wrap:wrap}
+.writerTools span{margin-right:auto}
+.ns .writerTools button{padding:5px 7px}
+.ns .writerMove{color:white;background:#41694e}
+.ns .writerMove:hover{color:white;background:#32543e}
+.writerTitle{background:transparent;font:600 21px/1.55 "Microsoft YaHei",sans-serif;border:0;border-bottom:1px solid #ebefea;padding:10px 0 14px;outline:none;color:#243a2a}
+.writerTitle:focus{border-color:#90ac92}
+.ns .writerPage textarea{flex:1;min-height:0;padding:18px 0;line-height:2.05;letter-spacing:.03em;scrollbar-width:thin;color:#25342a;font-family:"Songti SC","SimSun","Microsoft YaHei",serif}
+.writerFoot{justify-content:space-between;border-top:1px solid #ebefea;padding:12px 0}
+.writerEmpty{align-items:center;justify-content:center;padding:18px;text-align:center}
+.writerEmpty p{color:#718076;font-size:13px;margin:8px 0 18px}
+.writerWide{position:fixed;inset:0;z-index:9;width:100%;border:none}
+@media(min-width:761px){
+.writerWide .writerLayout{flex-direction:row}
+.writerWide .writerShelf{max-height:100%;width:270px;border-right:1px solid #e2e8e1}
+.writerWide .writerPage{padding:0 max(6%,calc((100vw - 1080px)/2))}
+.writerWide .writerTools{margin-top:28px}
+.writerWide .writerTitle{font-size:26px}
+}
+@media(max-width:1000px){
+.writer:not(.writerWide){position:fixed;inset:0 0 0 auto;width:min(480px,96vw);box-shadow:-6px 0 32px #233d291a;z-index:4}
+}
+@media(max-height:540px){.writerShelf{max-height:38%;padding:4px 10px}.writerTools{margin:3px 0}.writerTitle{padding:2px 0}.writerFoot{padding:4px 0}}
