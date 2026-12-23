@@ -1,0 +1,73 @@
+.timeline{color:#263e30;max-width:950px;margin:auto;overflow-wrap:anywhere}
+.timeline *{box-sizing:border-box}
+.timeline header,.timeName,.timeButtons,.timeSubmit,.timeRelationRow{display:flex;align-items:center;gap:8px}
+.timeline header{flex-wrap:wrap}
+.timeline header>div,.timeName strong{margin-right:auto}
+.timeline h1{margin:6px 0;font-size:28px}
+.timeline h2{font-size:20px;margin:0 0 14px}
+.timeline button,.timeline input,.timeline textarea,.timeline select{font:inherit;color:inherit;border:1px solid #dce5dc;border-radius:9px;padding:9px 12px;background:#fff;min-width:0}
+.timeline button{cursor:pointer;font-size:13px}
+.timeline button:hover{background:#e9f0e9}
+.timeline button:disabled{opacity:.42;cursor:default}
+.timeline .timePrimary{background:#41674e;color:#fff;border-color:#41674e}
+.timeline .timePrimary:hover{background:#32503c}
+.timeline small,.timeHint,.timeBefore,.timeEmpty p{color:#6c7e70;font-size:13px;line-height:1.7}
+.timeHint{margin:10px 0 26px}
+.timeStep{border-left:2px solid #bfd1c2;padding:0 0 24px 22px;margin-left:7px}
+.timeLabel{color:#517159;font-weight:600;font-size:13px;line-height:20px;margin-bottom:10px;position:relative}
+.timeStep .timeLabel:before{content:"";position:absolute;left:-30px;top:3px;height:10px;width:10px;border:2px solid #63836a;border-radius:50%;background:#fafbf9;box-shadow:0 0 0 4px #fafbf9}
+.timeGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.timeEvent,.timeEmpty{border:1px solid #dfe7dd;background:white;padding:18px;border-radius:14px;box-shadow:0 3px 9px #25473304;min-width:0}
+.timeName strong{font-size:17px}
+.timeName small{font-variant-numeric:tabular-nums;color:#78937c}
+.timeName button{padding:3px 9px}
+.timeEvent p{white-space:pre-wrap;font-size:14px;line-height:1.85;margin:10px 0}
+.timeEvent>small{display:block}
+.timeBefore{margin:8px 0;color:#496d55}
+.timeButtons{margin-top:14px;flex-wrap:wrap;border-top:1px solid #edf1ec;padding-top:9px}
+.timeButtons button{border:none;color:#41674e;padding:5px 6px}
+.timeButtons button:last-child{color:#935247;margin-left:auto}
+.timeUnsorted{background:#f0f3ef;border-radius:16px;padding:15px}
+.timeEmpty{padding:56px 15px;text-align:center}
+.timeEmpty>span{font-size:44px;color:#67866c}
+.timeShade{position:fixed;inset:0;background:#18311e52;display:grid;place-items:center;z-index:20;padding:14px}
+.timeShade form{background:#fff;width:min(540px,100%);max-width:calc(100vw - 28px);border-radius:18px;padding:22px;max-height:92dvh;overflow:auto;box-shadow:0 18px 55px #253d3226}
+.timeShade form>label{display:grid;gap:5px;font-size:14px;margin-bottom:13px}
+.timeShade textarea{resize:vertical}
+.timeShade :is(input,select,textarea){width:100%;outline-color:#6a9073}
+.timeShade fieldset{border:1px solid #dce5dc;border-radius:9px;min-width:0;font-size:14px;margin:0;padding:12px}
+.timeBounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr));gap:10px;margin-bottom:6px}
+.timeBounds>*{display:grid;align-content:start;min-width:0;gap:6px;font-size:13px}
+.timeBounds select,.timeRelations select{border:1px solid #dce5dc;background:white;padding:8px}
+.timeDetails{margin-top:10px;border-top:1px solid #edf1ec;padding-top:9px}
+.timeDetails summary{cursor:pointer;font-size:13px;color:#365e49;font-weight:600}
+.timeRelations{max-height:min(35dvh,310px);overflow:auto;margin-top:6px;scrollbar-width:thin}
+.timeRelation{padding:6px 4px}
+.timeRelation+.timeRelation{border-top:1px solid #edf1ec}
+.timeRelationRow{justify-content:space-between}
+.timeRelations select{width:124px;flex:none;font-size:13px}
+.timeRelation button{padding:4px 2px;border:0;color:#41674e;font-size:12px}
+.timeProof{background:#f1f6f0;padding:10px;border-radius:8px;line-height:1.65;font-size:13px}
+.timePath{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}
+.timePath span{background:#fff;border:1px solid #ccdecd;border-radius:6px;padding:2px 7px;max-width:100%}
+.timePath span+span{margin-left:17px;position:relative}
+.timePath span+span:before{content:"→";position:absolute;left:-19px;color:#547b5c}
+.timeSubmit{justify-content:flex-end;margin-top:16px}
+.timeline [role=alert]{color:#933d30;background:#fff2ee;padding:10px;border-radius:8px}
+@media(max-width:650px){.timeShade form{padding:15px}.timeEvent{padding:12px}.timeButtons{gap:3px}.timeline h1{font-size:23px}.timeStep{padding-left:14px}.timeStep .timeLabel:before{left:-22px}}
+
+.lineEditor{background:white;border:1px solid #dce5dc;padding:14px 18px;border-radius:12px;margin:12px 0;font-size:14px;color:#375745;line-height:1.75}
+.lineEditor summary{font-weight:600;cursor:pointer}
+.lineEditor fieldset{border:0;padding:0;min-width:0}
+.lineEditor form,.lineGrants label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lineEditor :is(input,select){min-width:0;max-width:100%;padding:7px 10px;border:1px solid #dce5dc;border-radius:8px;background:white}
+.timeShade .lineGrants{margin-bottom:12px}
+.lineGrants label{display:inline-flex;margin-right:14px}
+.lineGrants small{display:block}
+.timeShade .lineGrants input{width:auto}
+.timeImpact{margin:auto;border:1px solid #dce5dc;border-radius:16px;width:min(590px,94vw);padding:22px;max-height:86dvh;overflow:auto;color:#263e30;overflow-wrap:anywhere}
+.timeImpact::backdrop{background:#12251d73}
+.timeImpact section{padding:12px 14px;border-radius:10px;background:#f4f7f3;font-size:14px;margin-top:10px}
+.timeImpact p,.timeImpact ul{margin:6px 0;line-height:1.6}
+.timeImpact b{font-size:13px;color:#79501f}
+.timeImpact .timeSubmit{position:sticky;bottom:-22px;background:white;padding:12px 0}

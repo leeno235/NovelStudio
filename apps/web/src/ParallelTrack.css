@@ -1,0 +1,52 @@
+.laneMap{box-sizing:border-box;color:#213d33;min-width:0;border:1px solid #dce6de;background:#fff;border-radius:15px;overflow:hidden;line-height:1.55;margin:12px 0}
+.laneHead{padding:12px 16px;display:flex;gap:6px 18px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.laneHead strong{font-size:15px}
+.laneHead span,.laneLegend{font-size:12px;color:#52685c}
+.laneViewport{display:flex;border-block:1px solid #e5ede7;background:repeating-linear-gradient(#f7faf7 0 107px,#e6ede6 107px 108px,#f6f9fc 108px 215px,#e6ede6 215px 216px);max-height:50vh;overflow:auto;align-items:flex-start}
+.laneNames{width:clamp(62px,12%,102px);flex:none;border-right:1px solid #dfe9e2}
+.laneNames div{box-sizing:border-box;height:108px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow-wrap:anywhere;padding:27px 6px 0;font-size:13px;line-height:1.5;font-weight:650;gap:5px;overflow:hidden}
+.laneNames span{height:3px;width:18px;background:currentColor;border-radius:2px;flex:none}
+.laneScroll{min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b1c7bc transparent}
+.laneCanvas{position:relative;isolation:isolate;user-select:none}
+.laneCanvas svg{position:absolute;inset:0;width:100%;height:100%}
+.laneSeek{cursor:crosshair;touch-action:none}
+.laneSeek:hover{stroke:#3885611a}
+.laneMap .laneCanvas button.laneDot,.laneMap .laneCanvas button.laneDot:hover{box-sizing:border-box;position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);height:32px;width:32px;cursor:pointer;padding:0;background:transparent;border:0;color:var(--lane-ink);font:inherit}
+.laneDot i{box-sizing:border-box;width:15px;height:15px;border:2.5px solid currentColor;background:white;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.laneDot.laneJoint i{transform:rotate(45deg);border-radius:4px;width:19px;height:19px}
+.laneDot:hover i,.laneDot:focus-visible i{box-shadow:0 0 0 5px color-mix(in srgb,currentColor 18%,transparent)}
+.laneDot[aria-pressed=true] i{background:currentColor;border:3px solid white;width:19px;height:19px;box-shadow:0 0 0 2px currentColor}
+.laneDot span,.laneMap .laneDot small{position:absolute;top:33px;font-size:13px;font-weight:550;max-width:106px;padding:1px 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.45;border-radius:6px;background:#ffffffed;color:inherit;box-sizing:border-box}
+.laneMap .laneDot small{top:auto;bottom:33px;font-size:11px;background:#fcf1df}
+.laneDot[aria-pressed=true] span{background:var(--lane-ink);color:white}
+.laneLegend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:9px 14px}
+.laneExchange{margin:0 13px 12px;padding:10px 14px;border-radius:10px;background:#fcf7ed;font-size:13px}
+.laneExchange b{display:block;color:#834613;margin-bottom:4px}
+.laneExchange>div{display:flex;gap:2px 9px;align-items:center;flex-wrap:wrap;line-height:1.8}
+.laneExchange strong{margin-right:6px}
+.lanePosition{position:absolute;transform:translate(-50%,-50%);height:13px;width:13px;border:2px solid white;border-radius:50%;background:#27483b;box-shadow:0 0 0 1px #27483b;pointer-events:none}
+.lanePosition small{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;background:#27483b;padding:2px 5px;border-radius:5px}
+.timeline .laneControls,.axisDialog .laneControls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.timeline .laneControls button,.axisDialog .laneControls button{font-size:13px;padding:6px 10px;border-radius:8px}
+.timeline .laneControls button[aria-pressed=true],.axisDialog .laneControls button[aria-pressed=true]{color:white;background:#325e48;border-color:#325e48}
+.laneControls button:last-child:not([aria-pressed]){margin-left:auto}
+.timeline .laneIntro{font-size:13px;line-height:1.65;color:#537063}
+.axisDialog.axisParallel{padding:16px 20px}
+.axisParallel .axisModes,.axisParallel .laneControls{display:inline-flex;margin:9px 12px 9px 0}
+.axisParallel .axisInfo{min-height:0;padding:7px 12px}
+.axisParallel .axisInfo span{min-height:0}
+.axisParallel .axisActions{position:sticky;bottom:-16px;z-index:2;margin:0;padding:10px 0;background:white}
+.axisParallel .axisResult{padding-top:8px}
+.axisParallel .axisHint{margin:5px 0}
+.axisParallel .laneHead{padding:8px 14px}
+.axisParallel .laneExchange{margin-bottom:8px;padding:6px 12px}
+.axisParallel .laneMap{margin:8px 0}
+@media(max-width:700px){
+  .laneHead{gap:3px 8px;padding:8px 10px}
+  .laneNames{width:54px}
+  .laneLegend{padding:6px 10px}
+  .timeline .lineEditor{padding:8px 12px;margin:6px 0}
+  .timeline .laneControls{gap:4px;margin:7px 0}
+  .timeline .laneControls button{padding:6px}
+  .axisParallel .axisModes,.axisParallel .laneControls{margin:5px 6px 5px 0}
+}

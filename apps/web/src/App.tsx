@@ -1,3 +1,4 @@
+import {Timeline} from "./Timeline"
 import {apiFetch} from "./localApi"
 import {forgetWorkspace} from "./workspaceStore"
 
@@ -32,6 +33,7 @@ const workspaceNavigation = [
   { icon: "◈", label: "世界观" },
   { icon: "♙", label: "人物" },
   { icon: "⌘", label: "剧情" },
+  { icon: "⑂", label: "时间轴" },
   { icon: "▤", label: "正文" },
 ];
 
@@ -50,6 +52,11 @@ const workspaceModules = [
     icon: "⌘",
     label: "剧情",
     description: "组织故事线、剧情阶段与关键事件。",
+  },
+  {
+    icon: "⑂",
+    label: "时间轴",
+    description: "安排事件先后、并行分支与汇合。",
   },
   {
     icon: "▤",
@@ -822,6 +829,8 @@ function App() {
                   ))}
                 </section>
               </>
+            ) : activeProject && activePage==="时间轴" ? (
+              <Timeline key={activeProject.id} id={activeProject.id} title={activeProject.name} back={()=>setActivePage("作品主页")}/>
             ) : activeProject && activePage==="正文" ? (
               <ProjectWriting key={activeProject.id} project={activeProject} back={()=>setActivePage("作品主页")}/>
             ) : activeProject && workspaceModules.some(module => module.label === activePage) ? (

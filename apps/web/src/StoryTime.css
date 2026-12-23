@@ -1,0 +1,56 @@
+.ns .focusButton{max-width:min(100%,290px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#edf3ec;color:#36553d;margin-left:auto}
+.timeScopeEdit{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.timelineOverlay{position:fixed;inset:0;z-index:16;overflow:auto;background:#f8faf7;padding:28px 5%}
+.ns .timelineOverlay header{height:auto;padding:8px 0}
+.ns .timelineOverlay article{margin:0;width:100%;max-width:none}
+.ns .timelineOverlay textarea{border:1px solid #dce5dc;padding:8px}
+.ns .timelineOverlay .timePrimary{background:#41674e;color:white}
+.axisDialog{box-sizing:border-box;margin:auto;width:min(780px,95vw);max-width:95vw;max-height:92dvh;border:1px solid #dbe5dc;border-radius:20px;padding:clamp(15px,3vw,26px);background:#fff;color:#213b30;box-shadow:0 22px 85px #152d2133;font:14px/1.55 system-ui,sans-serif}
+.axisDialog::backdrop{background:#13291f59}
+.axisDialog fieldset{border:0;min-width:0;padding:0;margin:0}
+.axisDialog button,.timeScopeEdit .timeTag,.setting-row .timeTag{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 13px;color:#365e49;background:#eff4ef}
+.axisDialog button:hover,.setting-row .timeTag:hover{background:#e0ece2}
+.axisDialog button:disabled{opacity:.5;cursor:default}
+.axisHead,.axisActions,.axisModes,.axisResult{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.axisHead{justify-content:space-between;font-size:18px}
+.axisHead button{padding:1px 9px;background:transparent;font-size:21px}
+.axisCaption,.axisHint,.axisResult span{color:#61756a;font-size:13px;overflow-wrap:anywhere}
+.axisModes{margin:18px 0;gap:5px}
+.axisModes button{padding:6px 11px;font-size:13px}
+.axisModes [aria-pressed=true],.axisActions .axisSave{background:#31664c;color:white}
+.axisModes [aria-pressed=true]:hover,.axisActions .axisSave:hover{background:#25503c}
+.axisInfo{border-radius:11px;background:#f6f8f5;box-shadow:inset 3px 0 #91b19d;padding:12px 16px;min-height:75px;overflow-wrap:anywhere}
+.axisInfo strong,.axisInfo span{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:1}
+.axisInfo span{color:#567163;font-size:13px;-webkit-line-clamp:2;min-height:41px;margin-top:3px}
+.axisScroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b7cbbd transparent}
+.axisSpace{padding:14px 47px 8px}
+.axisTrack{position:relative;user-select:none}
+.axisColumn{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.axisDialog .axisDot,.axisDialog .axisDot:hover{position:relative;display:grid;place-items:center;width:88px;height:54px;padding:0;background:transparent;touch-action:none;cursor:grab}
+.axisDot:active{cursor:grabbing}
+.axisDot span{box-sizing:border-box;width:13px;height:13px;background:#fff;border:2px solid #88a795;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.axisDot:hover span,.axisDot:focus-visible span{box-shadow:0 0 0 5px #daebdf}
+.axisDot small{position:absolute;top:37px;width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;background:white}
+.axisChosen span{width:18px;height:18px;background:#286344;border:3px solid #fff;box-shadow:0 0 0 2px #286344}
+.axisChosen small{color:#184c32;font-weight:700}
+.axisHint{margin:8px 0 16px}
+.axisResult{border-top:1px solid #e1eae3;padding-top:14px;overflow-wrap:anywhere}
+.axisWarning{color:#a34c27;margin-top:6px}
+.axisActions{justify-content:flex-end;margin-top:18px}
+.axisActions .axisManage{margin-right:auto;background:transparent;padding-left:0;font-size:13px}
+.axisActions .axisSave{padding-inline:24px}
+.setting-row .timeTag{font-size:13px;overflow-wrap:anywhere;text-align:left}
+
+.axisTrack{touch-action:none;cursor:crosshair}
+.axisLines{position:absolute;inset:0;pointer-events:none;stroke:#cadcd0;stroke-width:4;stroke-linecap:round;overflow:visible}
+.axisLines .axisActive{stroke:#438562;stroke-width:5}
+.axisDialog button.axisHandle{position:absolute;transform:translate(-50%,-50%);z-index:2;cursor:grab;background:#206242;border:3px solid white;width:18px;height:18px;padding:0;box-shadow:0 0 0 2px #206242;border-radius:50%;touch-action:none}
+.axisDialog button.axisHandle:hover,.axisDialog button.axisHandle:focus{background:#138358;z-index:3}
+.axisHandle span{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#23583e;color:white;font-size:11px;border-radius:5px;padding:2px 6px;pointer-events:none}
+.axisHandle[data-handle=end] span{bottom:auto;top:21px}
+.axisFine{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:5px 0;font-size:13px;color:#315942}
+.axisFine label{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.axisFine select{max-width:min(255px,57vw);padding:5px;border:1px solid #ccded1;background:white;color:inherit;border-radius:6px}
+.axisFine input[type=range]{flex:1;min-width:90px;accent-color:#32694e;cursor:ew-resize}
+.axisFine .axisPercent{gap:4px}
+.axisPercent input{width:74px;box-sizing:border-box;padding:5px 4px;color:inherit;background:white;border:1px solid #ccded1;border-radius:6px;font:inherit;font-variant-numeric:tabular-nums}
