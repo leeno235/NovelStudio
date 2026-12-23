@@ -1,0 +1,944 @@
+{
+  "mixed": {
+    "source": "林岚今年25岁，目前是护士，计划明年成为医生。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_mixed",
+      "source_ref": "src_mixed",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "今年25岁",
+            "occurrence": 1
+          },
+          "strategy": "extract",
+          "section": "人物",
+          "subject": {
+            "text": "林岚",
+            "occurrence": 1
+          },
+          "attribute": "年龄",
+          "guards": [],
+          "effective_hint": {
+            "text": "今年",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "id": "u2",
+          "evidence": {
+            "text": "目前是护士",
+            "occurrence": 1
+          },
+          "strategy": "extract",
+          "section": "人物",
+          "subject": {
+            "text": "林岚",
+            "occurrence": 1
+          },
+          "attribute": "职业",
+          "guards": [],
+          "effective_hint": {
+            "text": "目前",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "id": "u3",
+          "evidence": {
+            "text": "计划明年成为医生",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "林岚",
+            "occurrence": 1
+          },
+          "attribute": "职业规划",
+          "guards": [
+            {
+              "kind": "意愿",
+              "evidence": {
+                "text": "计划",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "目标时间",
+              "evidence": {
+                "text": "明年",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_mixed",
+      "source_ref": "src_mixed",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "25岁",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "unit_id": "u2",
+          "status": "ready",
+          "value": {
+            "text": "护士",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "unit_id": "u3",
+          "status": "ready",
+          "value": {
+            "text": "计划明年成为医生",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "notice": {
+    "source": "陆遥今天收到通知，三天后将首次领取金色通行证。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_notice",
+      "source_ref": "src_notice",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "今天收到通知，三天后将首次领取金色通行证",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "陆遥",
+            "occurrence": 1
+          },
+          "attribute": "通行证领取通知",
+          "guards": [
+            {
+              "kind": "依据",
+              "evidence": {
+                "text": "收到通知",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "目标时间",
+              "evidence": {
+                "text": "三天后",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "未实现",
+              "evidence": {
+                "text": "将首次",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": {
+            "text": "今天",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_notice",
+      "source_ref": "src_notice",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "今天收到通知，三天后将首次领取金色通行证",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "actual": {
+    "source": "陆遥今天已领到金色通行证。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_actual",
+      "source_ref": "src_actual",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "今天已领到金色通行证",
+            "occurrence": 1
+          },
+          "strategy": "extract",
+          "section": "人物",
+          "subject": {
+            "text": "陆遥",
+            "occurrence": 1
+          },
+          "attribute": "通行证",
+          "guards": [],
+          "effective_hint": {
+            "text": "今天",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_actual",
+      "source_ref": "src_actual",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "金色通行证",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "denial": {
+    "source": "沈砚并未辞去守塔人的职务。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_denial",
+      "source_ref": "src_denial",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "并未辞去守塔人的职务",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "沈砚",
+            "occurrence": 1
+          },
+          "attribute": "离职情况",
+          "guards": [
+            {
+              "kind": "否定",
+              "evidence": {
+                "text": "并未",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_denial",
+      "source_ref": "src_denial",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "并未辞去守塔人的职务",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "rumor": {
+    "source": "顾青听说渡船可能已沉没。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_rumor",
+      "source_ref": "src_rumor",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "听说渡船可能已沉没",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "顾青",
+            "occurrence": 1
+          },
+          "attribute": "听闻的消息",
+          "guards": [
+            {
+              "kind": "来源",
+              "evidence": {
+                "text": "听说",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "不确定",
+              "evidence": {
+                "text": "可能",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_rumor",
+      "source_ref": "src_rumor",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "听说渡船可能已沉没",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "rule": {
+    "source": "白塔城仅在潮位超过三米时闭港，救援船除外。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_rule",
+      "source_ref": "src_rule",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "仅在潮位超过三米时闭港，救援船除外",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "世界观",
+          "subject": {
+            "text": "白塔城",
+            "occurrence": 1
+          },
+          "attribute": "闭港规则",
+          "guards": [
+            {
+              "kind": "条件",
+              "evidence": {
+                "text": "仅在潮位超过三米时",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "例外",
+              "evidence": {
+                "text": "救援船除外",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_rule",
+      "source_ref": "src_rule",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "仅在潮位超过三米时闭港，救援船除外",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "cause": {
+    "source": "因桥梁坍塌，车队改走山路。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_cause",
+      "source_ref": "src_cause",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "因桥梁坍塌，车队改走山路",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "剧情",
+          "subject": {
+            "text": "车队",
+            "occurrence": 1
+          },
+          "attribute": "改道原因与结果",
+          "guards": [
+            {
+              "kind": "因果",
+              "evidence": {
+                "text": "因桥梁坍塌",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_cause",
+      "source_ref": "src_cause",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "因桥梁坍塌，车队改走山路",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "relation": {
+    "source": "安禾欠周棠三十枚银币。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_relation",
+      "source_ref": "src_relation",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "安禾欠周棠三十枚银币",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "安禾",
+            "occurrence": 1
+          },
+          "attribute": "债务",
+          "guards": [
+            {
+              "kind": "债权人",
+              "evidence": {
+                "text": "周棠",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "方向",
+              "evidence": {
+                "text": "欠",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "数量",
+              "evidence": {
+                "text": "三十枚银币",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_relation",
+      "source_ref": "src_relation",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "安禾欠周棠三十枚银币",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "split": {
+    "source": "许澄在出港时担任领航员，周棠在归港时担任报务员。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_split",
+      "source_ref": "src_split",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "在出港时担任领航员",
+            "occurrence": 1
+          },
+          "strategy": "extract",
+          "section": "人物",
+          "subject": {
+            "text": "许澄",
+            "occurrence": 1
+          },
+          "attribute": "职务",
+          "guards": [],
+          "effective_hint": {
+            "text": "出港",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "id": "u2",
+          "evidence": {
+            "text": "在归港时担任报务员",
+            "occurrence": 1
+          },
+          "strategy": "extract",
+          "section": "人物",
+          "subject": {
+            "text": "周棠",
+            "occurrence": 1
+          },
+          "attribute": "职务",
+          "guards": [],
+          "effective_hint": {
+            "text": "归港",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_split",
+      "source_ref": "src_split",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "领航员",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "unit_id": "u2",
+          "status": "ready",
+          "value": {
+            "text": "报务员",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "dream": {
+    "source": "宁远梦见自己登上王位。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_dream",
+      "source_ref": "src_dream",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "梦见自己登上王位",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "宁远",
+            "occurrence": 1
+          },
+          "attribute": "梦境",
+          "guards": [
+            {
+              "kind": "情境",
+              "evidence": {
+                "text": "梦见",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_dream",
+      "source_ref": "src_dream",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "梦见自己登上王位",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "quote": {
+    "source": "阿栖说不清那阵铃声究竟像谁的叹息。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_quote",
+      "source_ref": "src_quote",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "说不清那阵铃声究竟像谁的叹息",
+            "occurrence": 1
+          },
+          "strategy": "quote",
+          "section": "人物",
+          "subject": {
+            "text": "阿栖",
+            "occurrence": 1
+          },
+          "attribute": "听觉感受",
+          "guards": [],
+          "effective_hint": null,
+          "reason": "比喻无法无损归纳，沿用原句。"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_quote",
+      "source_ref": "src_quote",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "说不清那阵铃声究竟像谁的叹息",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "ambiguous": {
+    "source": "她把钥匙交给了她。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_ambiguous",
+      "source_ref": "src_ambiguous",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "她把钥匙交给了她",
+            "occurrence": 1
+          },
+          "strategy": "clarify",
+          "section": null,
+          "subject": null,
+          "attribute": "钥匙交接",
+          "guards": [],
+          "effective_hint": null,
+          "reason": "谁将钥匙交给了谁？"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_ambiguous",
+      "source_ref": "src_ambiguous",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "blocked",
+          "value": null,
+          "reason": "谁将钥匙交给了谁？"
+        }
+      ]
+    }
+  },
+  "discussion": {
+    "source": "要不要让他当国王？",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_discussion",
+      "source_ref": "src_discussion",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "要不要让他当国王",
+            "occurrence": 1
+          },
+          "strategy": "ignore",
+          "section": null,
+          "subject": null,
+          "attribute": null,
+          "guards": [],
+          "effective_hint": null,
+          "reason": "作者在讨论备选方案，未陈述故事事实。"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_discussion",
+      "source_ref": "src_discussion",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "skipped",
+          "value": null,
+          "reason": "作者在讨论备选方案，未陈述故事事实。"
+        }
+      ]
+    }
+  },
+  "prose": {
+    "source": "“我是国王！”囚徒喊道。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_prose",
+      "source_ref": "src_prose",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "“我是国王！”囚徒喊道",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "正文",
+          "subject": {
+            "text": "囚徒",
+            "occurrence": 1
+          },
+          "attribute": "身份自述",
+          "guards": [
+            {
+              "kind": "说话者",
+              "evidence": {
+                "text": "囚徒",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "言说",
+              "evidence": {
+                "text": "喊道",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_prose",
+      "source_ref": "src_prose",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "“我是国王！”囚徒喊道",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  },
+  "repeat": {
+    "source": "城门关闭。城门关闭。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_repeat",
+      "source_ref": "src_repeat",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "城门关闭",
+            "occurrence": 1
+          },
+          "strategy": "extract",
+          "section": "世界观",
+          "subject": {
+            "text": "城门",
+            "occurrence": 1
+          },
+          "attribute": "开闭状态",
+          "guards": [],
+          "effective_hint": null,
+          "reason": null
+        },
+        {
+          "id": "u2",
+          "evidence": {
+            "text": "城门关闭",
+            "occurrence": 2
+          },
+          "strategy": "ignore",
+          "section": null,
+          "subject": null,
+          "attribute": null,
+          "guards": [],
+          "effective_hint": null,
+          "reason": "原文重复，不重复提出变更。"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_repeat",
+      "source_ref": "src_repeat",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "关闭",
+            "occurrence": 1
+          },
+          "reason": null
+        },
+        {
+          "unit_id": "u2",
+          "status": "skipped",
+          "value": null,
+          "reason": "原文重复，不重复提出变更。"
+        }
+      ]
+    }
+  },
+  "nested": {
+    "source": "唐霁否认自己曾承诺雨停后离开。",
+    "plan": {
+      "version": "1.0",
+      "plan_id": "plan_nested",
+      "source_ref": "src_nested",
+      "units": [
+        {
+          "id": "u1",
+          "evidence": {
+            "text": "否认自己曾承诺雨停后离开",
+            "occurrence": 1
+          },
+          "strategy": "preserve",
+          "section": "人物",
+          "subject": {
+            "text": "唐霁",
+            "occurrence": 1
+          },
+          "attribute": "对承诺的回应",
+          "guards": [
+            {
+              "kind": "外层否定",
+              "evidence": {
+                "text": "否认",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "转述内容",
+              "evidence": {
+                "text": "曾承诺",
+                "occurrence": 1
+              }
+            },
+            {
+              "kind": "条件",
+              "evidence": {
+                "text": "雨停后",
+                "occurrence": 1
+              }
+            }
+          ],
+          "effective_hint": null,
+          "reason": null
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "plan_id": "plan_nested",
+      "source_ref": "src_nested",
+      "results": [
+        {
+          "unit_id": "u1",
+          "status": "ready",
+          "value": {
+            "text": "否认自己曾承诺雨停后离开",
+            "occurrence": 1
+          },
+          "reason": null
+        }
+      ]
+    }
+  }
+}

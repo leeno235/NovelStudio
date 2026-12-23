@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "Hit": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_ref": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Evidence Ref",
+          "type": "string"
+        },
+        "subject_ref": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Subject Ref"
+        },
+        "attribute": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attribute"
+        },
+        "counterpart_ref": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Counterpart Ref"
+        },
+        "position_ref": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Position Ref",
+          "type": "string"
+        },
+        "space": {
+          "enum": [
+            "formal",
+            "manuscript",
+            "pending",
+            "archive",
+            "revision",
+            "trash"
+          ],
+          "title": "Space",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "direct",
+            "context"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "excerpt": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_ref",
+        "subject_ref",
+        "attribute",
+        "counterpart_ref",
+        "position_ref",
+        "space",
+        "role",
+        "excerpt"
+      ],
+      "title": "Hit",
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "matched",
+            "partial",
+            "empty",
+            "clarify",
+            "denied",
+            "unsupported",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "hits": {
+          "items": {
+            "$ref": "#/$defs/Hit"
+          },
+          "maxItems": 50,
+          "title": "Hits",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "unit_id",
+        "status",
+        "hits",
+        "reason"
+      ],
+      "title": "Result",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "request_ref": {
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+      "title": "Request Ref",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "scope_ref": {
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+      "title": "Scope Ref",
+      "type": "string"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/Result"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "title": "Results",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "request_ref",
+    "plan_id",
+    "scope_ref",
+    "results"
+  ],
+  "title": "Execution",
+  "type": "object"
+}

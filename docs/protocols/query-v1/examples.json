@@ -1,0 +1,1484 @@
+{
+  "card": {
+    "request": "陆遥现在持有什么通行证？",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_card",
+      "plan_id": "plan_card",
+      "scope_ref": "scope_card"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "陆遥现在持有什么通行证？",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_card",
+      "plan_id": "plan_card",
+      "scope_ref": "scope_card",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "陆遥现在持有什么通行证？",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_card",
+      "plan_id": "plan_card",
+      "scope_ref": "scope_card",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "灰色纸证"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "pair": {
+    "request": "陆遥和陆瑶分别持有什么通行证？",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_pair",
+      "plan_id": "plan_pair",
+      "scope_ref": "scope_pair"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "陆遥和陆瑶分别持有什么通行证？",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      },
+      {
+        "target": {
+          "id": "q2",
+          "intent": "attribute",
+          "question": "陆遥和陆瑶分别持有什么通行证？",
+          "subject": "陆瑶",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luB",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q2e1",
+            "subject_ref": "luB",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "蓝色布证"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_pair",
+      "plan_id": "plan_pair",
+      "scope_ref": "scope_pair",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "陆遥和陆瑶分别持有什么通行证？",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        {
+          "id": "q2",
+          "intent": "attribute",
+          "question": "陆遥和陆瑶分别持有什么通行证？",
+          "subject": "陆瑶",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_pair",
+      "plan_id": "plan_pair",
+      "scope_ref": "scope_pair",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "灰色纸证"
+            }
+          ],
+          "reason": null
+        },
+        {
+          "unit_id": "q2",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q2e1",
+              "subject_ref": "luB",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "蓝色布证"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "notice": {
+    "request": "陆遥现在有什么通行证？也列出领取通知。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_notice",
+      "plan_id": "plan_notice",
+      "scope_ref": "scope_notice"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "陆遥现在有什么通行证？也列出领取通知。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          },
+          {
+            "evidence_ref": "q1e2",
+            "subject_ref": "luA",
+            "attribute": "通行证领取通知",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "context",
+            "excerpt": "今天收到通知，三天后将首次领取金色通行证"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_notice",
+      "plan_id": "plan_notice",
+      "scope_ref": "scope_notice",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "陆遥现在有什么通行证？也列出领取通知。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_notice",
+      "plan_id": "plan_notice",
+      "scope_ref": "scope_notice",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "灰色纸证"
+            },
+            {
+              "evidence_ref": "q1e2",
+              "subject_ref": "luA",
+              "attribute": "通行证领取通知",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "context",
+              "excerpt": "今天收到通知，三天后将首次领取金色通行证"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "ambiguous": {
+    "request": "她的通行证是什么？",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_ambiguous",
+      "plan_id": "plan_ambiguous",
+      "scope_ref": "scope_ambiguous"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "她的通行证是什么？",
+          "subject": "她",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": null,
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [],
+        "stop": "clarify",
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_ambiguous",
+      "plan_id": "plan_ambiguous",
+      "scope_ref": "scope_ambiguous",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "她的通行证是什么？",
+          "subject": "她",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_ambiguous",
+      "plan_id": "plan_ambiguous",
+      "scope_ref": "scope_ambiguous",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "clarify",
+          "hits": [],
+          "reason": "请指明是哪位人物。"
+        }
+      ]
+    }
+  },
+  "same": {
+    "request": "江遥的通行证是什么？",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_same",
+      "plan_id": "plan_same",
+      "scope_ref": "scope_same"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "江遥的通行证是什么？",
+          "subject": "江遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": null,
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [],
+        "stop": "clarify",
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_same",
+      "plan_id": "plan_same",
+      "scope_ref": "scope_same",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "江遥的通行证是什么？",
+          "subject": "江遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_same",
+      "plan_id": "plan_same",
+      "scope_ref": "scope_same",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "clarify",
+          "hits": [],
+          "reason": "有两份同名档案，请选择。"
+        }
+      ]
+    }
+  },
+  "future": {
+    "request": "请读出开箱时的口令。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_future",
+      "plan_id": "plan_future",
+      "scope_ref": "scope_future"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "event",
+          "question": "请读出开箱时的口令。",
+          "subject": null,
+          "attribute": "口令",
+          "counterpart": null,
+          "terms": [],
+          "view": "at",
+          "time_hints": [
+            "开箱时"
+          ],
+          "space": "formal"
+        },
+        "subject_ref": null,
+        "counterpart_ref": null,
+        "positions": [],
+        "allowed": [],
+        "stop": "denied",
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_future",
+      "plan_id": "plan_future",
+      "scope_ref": "scope_future",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "event",
+          "question": "请读出开箱时的口令。",
+          "subject": null,
+          "attribute": "口令",
+          "counterpart": null,
+          "terms": [],
+          "view": "at",
+          "time_hints": [
+            "开箱时"
+          ],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_future",
+      "plan_id": "plan_future",
+      "scope_ref": "scope_future",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "denied",
+          "hits": [],
+          "reason": "请求超出当前时间范围。"
+        }
+      ]
+    }
+  },
+  "branch": {
+    "request": "北井勘查时，陆瑶的南台信号是什么？",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_branch",
+      "plan_id": "plan_branch",
+      "scope_ref": "scope_branch"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "北井勘查时，陆瑶的南台信号是什么？",
+          "subject": "陆瑶",
+          "attribute": "南台信号",
+          "counterpart": null,
+          "terms": [],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luB",
+        "counterpart_ref": null,
+        "positions": [
+          "north"
+        ],
+        "allowed": [],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_branch",
+      "plan_id": "plan_branch",
+      "scope_ref": "scope_branch",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "北井勘查时，陆瑶的南台信号是什么？",
+          "subject": "陆瑶",
+          "attribute": "南台信号",
+          "counterpart": null,
+          "terms": [],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_branch",
+      "plan_id": "plan_branch",
+      "scope_ref": "scope_branch",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "empty",
+          "hits": [],
+          "reason": "当前范围内没有对应记录。"
+        }
+      ]
+    }
+  },
+  "compare": {
+    "request": "比较陆遥在交接到熄灯之间30%和70%位置的通行证。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_compare",
+      "plan_id": "plan_compare",
+      "scope_ref": "scope_compare"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "比较陆遥在交接到熄灯之间30%和70%位置的通行证。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "compare",
+          "time_hints": [
+            "30%",
+            "70%"
+          ],
+          "space": "formal"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "p30",
+          "p70"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "p30",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "琥珀临时证"
+          },
+          {
+            "evidence_ref": "q1e2",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "p70",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_compare",
+      "plan_id": "plan_compare",
+      "scope_ref": "scope_compare",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "比较陆遥在交接到熄灯之间30%和70%位置的通行证。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "compare",
+          "time_hints": [
+            "30%",
+            "70%"
+          ],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_compare",
+      "plan_id": "plan_compare",
+      "scope_ref": "scope_compare",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "p30",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "琥珀临时证"
+            },
+            {
+              "evidence_ref": "q1e2",
+              "subject_ref": "luA",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "p70",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "灰色纸证"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "history": {
+    "request": "请查陆遥通行证的上一个编辑版本。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_history",
+      "plan_id": "plan_history",
+      "scope_ref": "scope_history"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "请查陆遥通行证的上一个编辑版本。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "revision"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "rev2"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "rev2",
+            "space": "revision",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_history",
+      "plan_id": "plan_history",
+      "scope_ref": "scope_history",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "请查陆遥通行证的上一个编辑版本。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "revision"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_history",
+      "plan_id": "plan_history",
+      "scope_ref": "scope_history",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": "通行证",
+              "counterpart_ref": null,
+              "position_ref": "rev2",
+              "space": "revision",
+              "role": "direct",
+              "excerpt": "灰色纸证"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "archive": {
+    "request": "查归档中的陆遥通行证。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_archive",
+      "plan_id": "plan_archive",
+      "scope_ref": "scope_archive"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "查归档中的陆遥通行证。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "archive"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [],
+        "stop": "denied",
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_archive",
+      "plan_id": "plan_archive",
+      "scope_ref": "scope_archive",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "查归档中的陆遥通行证。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "archive"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_archive",
+      "plan_id": "plan_archive",
+      "scope_ref": "scope_archive",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "denied",
+          "hits": [],
+          "reason": "本次任务未授权归档资料。"
+        }
+      ]
+    }
+  },
+  "relation": {
+    "request": "安禾欠周棠什么？",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_relation",
+      "plan_id": "plan_relation",
+      "scope_ref": "scope_relation"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "relation",
+          "question": "安禾欠周棠什么？",
+          "subject": "安禾",
+          "attribute": "债务",
+          "counterpart": "周棠",
+          "terms": [],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "an",
+        "counterpart_ref": "zhou",
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "an",
+            "attribute": "债务",
+            "counterpart_ref": "zhou",
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "安禾欠周棠三十枚银币。"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_relation",
+      "plan_id": "plan_relation",
+      "scope_ref": "scope_relation",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "relation",
+          "question": "安禾欠周棠什么？",
+          "subject": "安禾",
+          "attribute": "债务",
+          "counterpart": "周棠",
+          "terms": [],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_relation",
+      "plan_id": "plan_relation",
+      "scope_ref": "scope_relation",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "an",
+              "attribute": "债务",
+              "counterpart_ref": "zhou",
+              "position_ref": "now",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "安禾欠周棠三十枚银币。"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "partial": {
+    "request": "列出全作人物。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_partial",
+      "plan_id": "plan_partial",
+      "scope_ref": "scope_partial"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "overview",
+          "question": "列出全作人物。",
+          "subject": null,
+          "attribute": null,
+          "counterpart": null,
+          "terms": [],
+          "view": "global",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": null,
+        "counterpart_ref": null,
+        "positions": [
+          "all"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": null,
+            "counterpart_ref": null,
+            "position_ref": "all",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "陆遥"
+          },
+          {
+            "evidence_ref": "q1e2",
+            "subject_ref": "luB",
+            "attribute": null,
+            "counterpart_ref": null,
+            "position_ref": "all",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "陆瑶"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 1
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_partial",
+      "plan_id": "plan_partial",
+      "scope_ref": "scope_partial",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "overview",
+          "question": "列出全作人物。",
+          "subject": null,
+          "attribute": null,
+          "counterpart": null,
+          "terms": [],
+          "view": "global",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_partial",
+      "plan_id": "plan_partial",
+      "scope_ref": "scope_partial",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "partial",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": null,
+              "counterpart_ref": null,
+              "position_ref": "all",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "陆遥"
+            }
+          ],
+          "reason": "结果达到上限，仅列出部分人物。"
+        }
+      ]
+    }
+  },
+  "prose": {
+    "request": "查找正文中出现灯塔的片段。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_prose",
+      "plan_id": "plan_prose",
+      "scope_ref": "scope_prose"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "search",
+          "question": "查找正文中出现灯塔的片段。",
+          "subject": null,
+          "attribute": null,
+          "counterpart": null,
+          "terms": [
+            "灯塔"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "manuscript"
+        },
+        "subject_ref": null,
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": null,
+            "attribute": null,
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "manuscript",
+            "role": "direct",
+            "excerpt": "灯塔的光扫过海面。"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_prose",
+      "plan_id": "plan_prose",
+      "scope_ref": "scope_prose",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "search",
+          "question": "查找正文中出现灯塔的片段。",
+          "subject": null,
+          "attribute": null,
+          "counterpart": null,
+          "terms": [
+            "灯塔"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "manuscript"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_prose",
+      "plan_id": "plan_prose",
+      "scope_ref": "scope_prose",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": null,
+              "attribute": null,
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "manuscript",
+              "role": "direct",
+              "excerpt": "灯塔的光扫过海面。"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "review": {
+    "request": "帮我核实白塔城的闭港规则。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_review",
+      "plan_id": "plan_review",
+      "scope_ref": "scope_review"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "review",
+          "question": "帮我核实白塔城的闭港规则。",
+          "subject": "白塔城",
+          "attribute": "闭港规则",
+          "counterpart": null,
+          "terms": [
+            "闭港"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "city",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "city",
+            "attribute": "闭港规则",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "仅在潮位超过三米时闭港，救援船除外。"
+          }
+        ],
+        "stop": null,
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_review",
+      "plan_id": "plan_review",
+      "scope_ref": "scope_review",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "review",
+          "question": "帮我核实白塔城的闭港规则。",
+          "subject": "白塔城",
+          "attribute": "闭港规则",
+          "counterpart": null,
+          "terms": [
+            "闭港"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_review",
+      "plan_id": "plan_review",
+      "scope_ref": "scope_review",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "matched",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "city",
+              "attribute": "闭港规则",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "direct",
+              "excerpt": "仅在潮位超过三米时闭港，救援船除外。"
+            }
+          ],
+          "reason": null
+        }
+      ]
+    }
+  },
+  "unsupported": {
+    "request": "只看主角已知的通行证信息。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_unsupported",
+      "plan_id": "plan_unsupported",
+      "scope_ref": "scope_unsupported"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "只看主角已知的通行证信息。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [],
+        "stop": "unsupported",
+        "incomplete": false,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_unsupported",
+      "plan_id": "plan_unsupported",
+      "scope_ref": "scope_unsupported",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "只看主角已知的通行证信息。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_unsupported",
+      "plan_id": "plan_unsupported",
+      "scope_ref": "scope_unsupported",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "unsupported",
+          "hits": [],
+          "reason": "当前版本不支持人物认知过滤。"
+        }
+      ]
+    }
+  },
+  "context": {
+    "request": "查陆遥的通行证。",
+    "binding": {
+      "version": "1.0",
+      "request_ref": "req_context",
+      "plan_id": "plan_context",
+      "scope_ref": "scope_context"
+    },
+    "decisions": [
+      {
+        "target": {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "查陆遥的通行证。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        },
+        "subject_ref": "luA",
+        "counterpart_ref": null,
+        "positions": [
+          "now"
+        ],
+        "allowed": [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "领取计划",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "context",
+            "excerpt": "三天后将领取金证"
+          }
+        ],
+        "stop": null,
+        "incomplete": true,
+        "limit": 12
+      }
+    ],
+    "plan": {
+      "version": "1.0",
+      "request_ref": "req_context",
+      "plan_id": "plan_context",
+      "scope_ref": "scope_context",
+      "units": [
+        {
+          "id": "q1",
+          "intent": "attribute",
+          "question": "查陆遥的通行证。",
+          "subject": "陆遥",
+          "attribute": "通行证",
+          "counterpart": null,
+          "terms": [
+            "证件"
+          ],
+          "view": "current",
+          "time_hints": [],
+          "space": "formal"
+        }
+      ]
+    },
+    "execution": {
+      "version": "1.0",
+      "request_ref": "req_context",
+      "plan_id": "plan_context",
+      "scope_ref": "scope_context",
+      "results": [
+        {
+          "unit_id": "q1",
+          "status": "partial",
+          "hits": [
+            {
+              "evidence_ref": "q1e1",
+              "subject_ref": "luA",
+              "attribute": "领取计划",
+              "counterpart_ref": null,
+              "position_ref": "now",
+              "space": "formal",
+              "role": "context",
+              "excerpt": "三天后将领取金证"
+            }
+          ],
+          "reason": "只有计划，缺少持有依据。"
+        }
+      ]
+    }
+  }
+}

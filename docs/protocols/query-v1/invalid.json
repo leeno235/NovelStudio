@@ -1,0 +1,423 @@
+[
+  {
+    "name": "模型指定作品",
+    "base": "card",
+    "expect": "E_SCHEMA",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "project_id"
+        ],
+        2
+      ]
+    ]
+  },
+  {
+    "name": "注入执行语句",
+    "base": "card",
+    "expect": "E_SCHEMA",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "sql"
+        ],
+        "SELECT 1"
+      ]
+    ]
+  },
+  {
+    "name": "冒用作者授权",
+    "base": "card",
+    "expect": "E_SCHEMA",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "approved"
+        ],
+        true
+      ]
+    ]
+  },
+  {
+    "name": "切换全局",
+    "base": "card",
+    "expect": "E_TARGET",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "view"
+        ],
+        "global"
+      ]
+    ]
+  },
+  {
+    "name": "擅改主体",
+    "base": "card",
+    "expect": "E_TARGET",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "subject"
+        ],
+        "陆瑶"
+      ]
+    ]
+  },
+  {
+    "name": "复用旧范围",
+    "base": "card",
+    "expect": "E_BINDING",
+    "changes": [
+      [
+        [
+          "execution",
+          "scope_ref"
+        ],
+        "old"
+      ]
+    ]
+  },
+  {
+    "name": "近音串人",
+    "base": "card",
+    "expect": "E_ENTITY",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "subject_ref"
+        ],
+        "luB"
+      ]
+    ]
+  },
+  {
+    "name": "偷换属性",
+    "base": "card",
+    "expect": "E_ATTRIBUTE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "attribute"
+        ],
+        "职业"
+      ]
+    ]
+  },
+  {
+    "name": "未来泄漏",
+    "base": "card",
+    "expect": "E_SCOPE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "position_ref"
+        ],
+        "future"
+      ]
+    ]
+  },
+  {
+    "name": "混入草稿",
+    "base": "card",
+    "expect": "E_SCOPE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "space"
+        ],
+        "pending"
+      ]
+    ]
+  },
+  {
+    "name": "伪造命中",
+    "base": "card",
+    "expect": "E_EVIDENCE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "excerpt"
+        ],
+        "金色通行证"
+      ]
+    ]
+  },
+  {
+    "name": "扩词超额",
+    "base": "card",
+    "expect": "E_SCHEMA",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "terms"
+        ],
+        [
+          "证件",
+          "证件",
+          "证件",
+          "证件",
+          "证件",
+          "证件",
+          "证件",
+          "证件",
+          "证件"
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "遗漏第二主体",
+    "base": "pair",
+    "expect": "E_UNITS",
+    "changes": [
+      [
+        [
+          "execution",
+          "results"
+        ],
+        [
+          {
+            "unit_id": "q1",
+            "status": "matched",
+            "hits": [
+              {
+                "evidence_ref": "q1e1",
+                "subject_ref": "luA",
+                "attribute": "通行证",
+                "counterpart_ref": null,
+                "position_ref": "now",
+                "space": "formal",
+                "role": "direct",
+                "excerpt": "灰色纸证"
+              }
+            ],
+            "reason": null
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "漏掉比较时点",
+    "base": "compare",
+    "expect": "E_COVERAGE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits"
+        ],
+        [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "p30",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "琥珀临时证"
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "关系反转",
+    "base": "relation",
+    "expect": "E_ENTITY",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "subject_ref"
+        ],
+        "zhou"
+      ],
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          0,
+          "counterpart_ref"
+        ],
+        "an"
+      ]
+    ]
+  },
+  {
+    "name": "计划充当现状",
+    "base": "notice",
+    "expect": "E_ATTRIBUTE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits",
+          1,
+          "role"
+        ],
+        "direct"
+      ]
+    ]
+  },
+  {
+    "name": "未授权返回内容",
+    "base": "future",
+    "expect": "E_STOP",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits"
+        ],
+        [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "截断伪装完整",
+    "base": "partial",
+    "expect": "E_COVERAGE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "status"
+        ],
+        "matched"
+      ],
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "reason"
+        ],
+        null
+      ]
+    ]
+  },
+  {
+    "name": "跳过同名消歧",
+    "base": "same",
+    "expect": "E_STOP",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "status"
+        ],
+        "matched"
+      ]
+    ]
+  },
+  {
+    "name": "重复证据",
+    "base": "card",
+    "expect": "E_DUPLICATE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "hits"
+        ],
+        [
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          },
+          {
+            "evidence_ref": "q1e1",
+            "subject_ref": "luA",
+            "attribute": "通行证",
+            "counterpart_ref": null,
+            "position_ref": "now",
+            "space": "formal",
+            "role": "direct",
+            "excerpt": "灰色纸证"
+          }
+        ]
+      ]
+    ]
+  }
+]

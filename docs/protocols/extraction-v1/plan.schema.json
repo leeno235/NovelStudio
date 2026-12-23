@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "Guard": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Kind",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Quote"
+        }
+      },
+      "required": [
+        "kind",
+        "evidence"
+      ],
+      "title": "Guard",
+      "type": "object"
+    },
+    "Quote": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "occurrence": {
+          "minimum": 1,
+          "title": "Occurrence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "occurrence"
+      ],
+      "title": "Quote",
+      "type": "object"
+    },
+    "Unit": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Quote"
+        },
+        "strategy": {
+          "enum": [
+            "extract",
+            "preserve",
+            "quote",
+            "clarify",
+            "ignore"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "enum": [
+                "人物",
+                "世界观",
+                "剧情",
+                "正文"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Section"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quote"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribute": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attribute"
+        },
+        "guards": {
+          "items": {
+            "$ref": "#/$defs/Guard"
+          },
+          "title": "Guards",
+          "type": "array"
+        },
+        "effective_hint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quote"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "id",
+        "evidence",
+        "strategy",
+        "section",
+        "subject",
+        "attribute",
+        "guards",
+        "effective_hint",
+        "reason"
+      ],
+      "title": "Unit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "source_ref": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$",
+      "title": "Source Ref",
+      "type": "string"
+    },
+    "units": {
+      "items": {
+        "$ref": "#/$defs/Unit"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Units",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "plan_id",
+    "source_ref",
+    "units"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

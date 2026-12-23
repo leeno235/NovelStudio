@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "intent": {
+          "enum": [
+            "attribute",
+            "relation",
+            "event",
+            "search",
+            "overview",
+            "review"
+          ],
+          "title": "Intent",
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Question",
+          "type": "string"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Subject"
+        },
+        "attribute": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attribute"
+        },
+        "counterpart": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Counterpart"
+        },
+        "terms": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Terms",
+          "type": "array"
+        },
+        "view": {
+          "enum": [
+            "current",
+            "at",
+            "compare",
+            "global"
+          ],
+          "title": "View",
+          "type": "string"
+        },
+        "time_hints": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Time Hints",
+          "type": "array"
+        },
+        "space": {
+          "enum": [
+            "formal",
+            "manuscript",
+            "pending",
+            "archive",
+            "revision",
+            "trash"
+          ],
+          "title": "Space",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "intent",
+        "question",
+        "subject",
+        "attribute",
+        "counterpart",
+        "terms",
+        "view",
+        "time_hints",
+        "space"
+      ],
+      "title": "Unit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "request_ref": {
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+      "title": "Request Ref",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "scope_ref": {
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+      "title": "Scope Ref",
+      "type": "string"
+    },
+    "units": {
+      "items": {
+        "$ref": "#/$defs/Unit"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "title": "Units",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "request_ref",
+    "plan_id",
+    "scope_ref",
+    "units"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

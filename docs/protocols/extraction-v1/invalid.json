@@ -1,0 +1,340 @@
+[
+  {
+    "name": "通知变成持有",
+    "base": "notice",
+    "expect": "E_LOSS",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "金色通行证",
+          "occurrence": 1
+        }
+      ]
+    ]
+  },
+  {
+    "name": "删除否定",
+    "base": "denial",
+    "expect": "E_LOSS",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "辞去守塔人的职务",
+          "occurrence": 1
+        }
+      ]
+    ]
+  },
+  {
+    "name": "省略例外",
+    "base": "rule",
+    "expect": "E_LOSS",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "仅在潮位超过三米时闭港",
+          "occurrence": 1
+        }
+      ]
+    ]
+  },
+  {
+    "name": "传闻当事实",
+    "base": "rumor",
+    "expect": "E_GUARD",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "strategy"
+        ],
+        "extract"
+      ]
+    ]
+  },
+  {
+    "name": "改变原文",
+    "base": "actual",
+    "expect": "E_EVIDENCE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "银色通行证",
+          "occurrence": 1
+        }
+      ]
+    ]
+  },
+  {
+    "name": "越界提取",
+    "base": "mixed",
+    "expect": "E_VALUE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "护士",
+          "occurrence": 1
+        }
+      ]
+    ]
+  },
+  {
+    "name": "丢失独立事实",
+    "base": "mixed",
+    "expect": "E_COVERAGE",
+    "changes": [
+      [
+        [
+          "plan",
+          "units"
+        ],
+        [
+          {
+            "id": "u2",
+            "evidence": {
+              "text": "目前是护士",
+              "occurrence": 1
+            },
+            "strategy": "extract",
+            "section": "人物",
+            "subject": {
+              "text": "林岚",
+              "occurrence": 1
+            },
+            "attribute": "职业",
+            "guards": [],
+            "effective_hint": {
+              "text": "目前",
+              "occurrence": 1
+            },
+            "reason": null
+          },
+          {
+            "id": "u3",
+            "evidence": {
+              "text": "计划明年成为医生",
+              "occurrence": 1
+            },
+            "strategy": "preserve",
+            "section": "人物",
+            "subject": {
+              "text": "林岚",
+              "occurrence": 1
+            },
+            "attribute": "职业规划",
+            "guards": [
+              {
+                "kind": "意愿",
+                "evidence": {
+                  "text": "计划",
+                  "occurrence": 1
+                }
+              },
+              {
+                "kind": "目标时间",
+                "evidence": {
+                  "text": "明年",
+                  "occurrence": 1
+                }
+              }
+            ],
+            "effective_hint": null,
+            "reason": null
+          }
+        ]
+      ],
+      [
+        [
+          "execution",
+          "results"
+        ],
+        [
+          {
+            "unit_id": "u2",
+            "status": "ready",
+            "value": {
+              "text": "护士",
+              "occurrence": 1
+            },
+            "reason": null
+          },
+          {
+            "unit_id": "u3",
+            "status": "ready",
+            "value": {
+              "text": "计划明年成为医生",
+              "occurrence": 1
+            },
+            "reason": null
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "跨版本拼接",
+    "base": "actual",
+    "expect": "E_BINDING",
+    "changes": [
+      [
+        [
+          "execution",
+          "source_ref"
+        ],
+        "src_old"
+      ]
+    ]
+  },
+  {
+    "name": "遗漏单元",
+    "base": "split",
+    "expect": "E_CARDINALITY",
+    "changes": [
+      [
+        [
+          "execution",
+          "results"
+        ],
+        [
+          {
+            "unit_id": "u1",
+            "status": "ready",
+            "value": {
+              "text": "领航员",
+              "occurrence": 1
+            },
+            "reason": null
+          }
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "强行采纳待澄清项",
+    "base": "ambiguous",
+    "expect": "E_ROUTE",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "status"
+        ],
+        "ready"
+      ]
+    ]
+  },
+  {
+    "name": "模型越权选择实体",
+    "base": "actual",
+    "expect": "E_SCHEMA",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "entity_id"
+        ],
+        22
+      ]
+    ]
+  },
+  {
+    "name": "模型伪造写入授权",
+    "base": "actual",
+    "expect": "E_SCHEMA",
+    "changes": [
+      [
+        [
+          "execution",
+          "approved"
+        ],
+        true
+      ]
+    ]
+  },
+  {
+    "name": "重复片段错位",
+    "base": "repeat",
+    "expect": "E_COVERAGE",
+    "changes": [
+      [
+        [
+          "plan",
+          "units",
+          0,
+          "evidence"
+        ],
+        {
+          "text": "城门关闭",
+          "occurrence": 2
+        }
+      ],
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "关闭",
+          "occurrence": 2
+        }
+      ]
+    ]
+  },
+  {
+    "name": "去掉嵌套承诺的否定",
+    "base": "nested",
+    "expect": "E_LOSS",
+    "changes": [
+      [
+        [
+          "execution",
+          "results",
+          0,
+          "value"
+        ],
+        {
+          "text": "自己曾承诺雨停后离开",
+          "occurrence": 1
+        }
+      ]
+    ]
+  }
+]
