@@ -148,11 +148,27 @@ def migrate_dialogue(conn):
     for table, fields in {
         "settings": {"series_id": "INTEGER NOT NULL DEFAULT 0", "global_end": "INTEGER"},
         "setting_history": {"series_id": "INTEGER NOT NULL DEFAULT 0", "global_end": "INTEGER"},
+        "setting_candidates": {"task_id": "TEXT", "revision": "INTEGER", "unit_id": "TEXT"},
     }.items():
         existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
         for name, kind in fields.items():
             if name not in existing:
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+    conn.execute("""CREATE TABLE IF NOT EXISTS dialogue_tasks (
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        thread_id TEXT NOT NULL, task_id TEXT NOT NULL, scope TEXT NOT NULL,
+        revision INTEGER NOT NULL, status TEXT NOT NULL,
+        PRIMARY KEY(project_id,task_id))""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS dialogue_turns (
+        project_id INTEGER NOT NULL, task_id TEXT NOT NULL, revision INTEGER NOT NULL,
+        thread_id TEXT NOT NULL, turn_id TEXT, digest TEXT, snapshot TEXT NOT NULL,
+        PRIMARY KEY(project_id,task_id,revision), UNIQUE(project_id,thread_id,turn_id),
+        FOREIGN KEY(project_id,task_id) REFERENCES dialogue_tasks ON DELETE CASCADE)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS dialogue_submissions (
+        project_id INTEGER NOT NULL, submission_id TEXT NOT NULL, task_id TEXT NOT NULL,
+        digest TEXT NOT NULL, authorization TEXT NOT NULL, receipt TEXT,
+        PRIMARY KEY(project_id,submission_id),
+        FOREIGN KEY(project_id,task_id) REFERENCES dialogue_tasks ON DELETE CASCADE)""")
     conn.execute("""CREATE TABLE IF NOT EXISTS setting_sources (
         project_id INTEGER NOT NULL, setting_id INTEGER NOT NULL, version INTEGER NOT NULL,
         input_id INTEGER NOT NULL, source_ref TEXT NOT NULL, evidence TEXT NOT NULL,

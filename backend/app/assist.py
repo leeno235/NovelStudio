@@ -34,6 +34,11 @@ class Request(BaseModel):
     previous: str = Field(default="", max_length=2000)
     mode: Literal["自动", "查询", "审查", "拆解", "编排"] = "自动"
     section: Section | None = None
+    thread_id: str | None = Field(default=None,min_length=1,max_length=100)
+    turn_id: str | None = Field(default=None,min_length=1,max_length=100)
+    task_id: str | None = None
+    base_revision: int | None = None
+    reply_to: str | None = None
 
 
 class Plan(BaseModel):
@@ -265,6 +270,12 @@ def assist(project_id: int, request: Request, http: HttpRequest):
         project = conn.execute("SELECT name,description FROM projects WHERE id=?", (project_id,)).fetchone()
         line = scope.line if scope else None
         story=time_context(conn,project_id,request.focus_event,line)
+    if request.thread_id or request.turn_id or request.task_id:
+        if not scope and not request.readonly and request.view=="author" and request.mode!="查询":
+            from .dialogue_plan import respond
+            return respond(project_id,request,http)
+        if request.task_id:
+            raise HTTPException(409,"当前视图不可接续全书任务")
     if request.mode == "编排" and not can_plan(request):
         raise HTTPException(409, "跨板块编排需要在作品作者视图中使用 DeepSeek。")
     if request.mode == "拆解" and request.section and not request.readonly:

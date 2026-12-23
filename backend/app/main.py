@@ -14,6 +14,7 @@ from .timeline_plan import router as timeline_plan_router
 from .timeline import create_timeline_tables, router as timeline_router
 from .settings import router as settings_router
 from .assist import router as assist_router
+from .dialogue_plan import router as dialogue_router
 from .chat import router as chat_router
 from .workspace import create_workspace_tables, router as workspace_router
 
@@ -89,6 +90,7 @@ app.include_router(settings_router)
 app.include_router(chat_router)
 app.include_router(workspace_router)
 app.include_router(assist_router)
+app.include_router(dialogue_router)
 
 app.add_middleware(
     CORSMiddleware,
