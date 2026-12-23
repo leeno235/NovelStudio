@@ -1,10 +1,13 @@
 import json
+import os
+import re
 from http.client import HTTPSConnection, HTTPException as TransportError
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from .credentials import read_key, check_origin, router as key_router
-from pydantic import BaseModel, Field
+from .setting_ai import ollama_content
+from pydantic import BaseModel, ConfigDict, Field
 
 router = APIRouter()
 router.include_router(key_router)
@@ -21,6 +24,40 @@ class Chat(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=40)
 
 
+class LocalChat(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    messages: list[Message] = Field(min_length=1, max_length=40)
+
+
+WRITE_GUIDANCE = "普通对话不会改动作品。请使用「编排」创建时间轴和节点，使用「拆解」提取正式设定候选，再核对并采纳。"
+
+
+@router.post("/api/local-chat")
+def local_chat(request: LocalChat, http: Request):
+    check_origin(http)
+    if request.messages[-1].role != "user" or not request.messages[-1].content.strip():
+        raise HTTPException(422, "请以作者的提问结束对话")
+    model = os.getenv("NOVELSTUDIO_OLLAMA_MODEL", "").strip()
+    if not model:
+        raise HTTPException(503, "尚未配置本地对话模型")
+    instruction = (
+        "你是 NovelStudio 的写作助手，和作者讨论创作、推敲情节或起草文本。"
+        "你只能使用对话中的信息，没有工具，不能访问作品资料或执行操作。"
+        "区分创作建议与已知事实，不得声称已写入、保存或修改任何内容。"
+        "仅在作者要求实际操作时说明操作方法。" + WRITE_GUIDANCE
+    )
+    content = ollama_content({
+        "model": model, "stream": False,
+        "options": {"num_ctx": 8192},
+        "messages": [{"role": "system", "content": instruction},
+                     *[m.model_dump() for m in request.messages]],
+    }, "本地对话")
+    # Small models sometimes acknowledge a write despite having no tools.
+    if re.search(r"(?:^|[，。！？\n])\s*(?:我|系统|时间轴|节点|设定)?已(?:经)?(?:成功)?(?:[为帮][你您])?"
+                 r"(?:[将把][^。！？\n]{0,100})?(?:写入|保存|录入|添加|创建|更新|修改|删除)", content):
+        content = WRITE_GUIDANCE
+    return {"model": model, "content": content}
 
 
 @router.post("/api/chat")

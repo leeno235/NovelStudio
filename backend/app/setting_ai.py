@@ -138,7 +138,7 @@ def structured_task(schema, instruction, data):
     }, schema, "本地知识处理")
 
 
-def run_task(payload, schema, task):
+def ollama_content(payload, task) -> str:
     try:
         with closing(HTTPConnection("127.0.0.1", 11434, timeout=90)) as connection:
             connection.request(
@@ -157,8 +157,19 @@ def run_task(payload, schema, task):
         raise HTTPException(502, f"{task}服务返回无效数据") from exc
 
     try:
-        return schema.model_validate_json(result["message"]["content"])
-    except (KeyError, TypeError, ValidationError) as exc:
+        content = result["message"]["content"]
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError()
+        return content
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(502, f"{task}服务回复为空或格式无效") from exc
+
+
+def run_task(payload, schema, task):
+    content = ollama_content(payload, task)
+    try:
+        return schema.model_validate_json(content)
+    except ValidationError as exc:
         raise HTTPException(502, f"AI {task}结果不符合字段要求") from exc
 
 
