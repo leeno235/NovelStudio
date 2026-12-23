@@ -10,7 +10,7 @@ from .chat import Chat, Message, chat
 from .credentials import check_origin
 from pydantic import BaseModel, Field
 
-from . import story_query
+from . import story_plan, story_query
 from .database import get_connection
 from .setting_ai import structured_task
 from .settings import Section, require_project
@@ -32,17 +32,18 @@ class Request(BaseModel):
     timeline_revision: int | None = None
     knowledge_revision: str | None = None
     previous: str = Field(default="", max_length=2000)
-    mode: Literal["自动", "查询", "审查", "拆解"] = "自动"
+    mode: Literal["自动", "查询", "审查", "拆解", "编排"] = "自动"
     section: Section | None = None
 
 
 class Plan(BaseModel):
-    task: Literal["对话", "查询", "审查", "拆解"]
+    task: Literal["对话", "查询", "审查", "拆解", "编排", "澄清"]
     section: Section
     terms: list[str] = Field(max_length=8)
 
 
 class Guidance(Plan):
+    draft: dict | None = None
     focus: str = Field(max_length=500)
     overview: bool = False
     target: story_query.Target | None = None
@@ -155,6 +156,11 @@ POLICY = (
 )
 
 
+def can_plan(request):
+    return (request.provider == "DeepSeek" and request.mode in ("自动", "编排")
+            and request.view != "line" and not request.readonly)
+
+
 def guidance(request, http, story):
     prompt = POLICY + (
         "你指导本地Qwen执行任务。只输出一个JSON对象，不要Markdown。"
@@ -162,6 +168,12 @@ def guidance(request, http, story):
         "terms为最多8个检索词的数组；overview为是否需要全作概览的布尔值；"
         "focus为给本地模型的简短筛选指导，指出需要验证或排除的信息，不创造新事实。" + story_query.TARGET_HINT
     )
+    if can_plan(request):
+        prompt = (POLICY.replace("选拆解", "选编排") +
+                  "你统一规划任务。只输出一个JSON对象，不要Markdown。task取对话、查询、审查、编排、澄清之一。"
+                  "section取人物、世界观、剧情、正文之一（仅作主分类）；terms为最多8个检索词组成的数组；"
+                  "overview为是否需要全作概览的布尔值；focus为简短指导或待澄清问题，没有则用空字符串。"
+                  + story_plan.INSTRUCTION)
     data = {"故事时间轴":story,"上文":request.previous,"本次输入":request.text,"指定模式":request.mode,
             "指定板块":request.section,"只读":request.readonly}
     response = chat(Chat(provider=request.provider,model=request.model,messages=[
@@ -253,11 +265,22 @@ def assist(project_id: int, request: Request, http: HttpRequest):
         project = conn.execute("SELECT name,description FROM projects WHERE id=?", (project_id,)).fetchone()
         line = scope.line if scope else None
         story=time_context(conn,project_id,request.focus_event,line)
+    if request.mode == "编排" and not can_plan(request):
+        raise HTTPException(409, "跨板块编排需要在作品作者视图中使用 DeepSeek。")
     if request.mode == "拆解" and request.section and not request.readonly:
         return {"task":"拆解","section":request.section,"sources":[],"focus":""}
     if request.provider == "Ollama" and request.mode != "查询":
         raise HTTPException(409,"请使用本地对话入口或显式选择查询、拆解。逻辑审查需要线上主模型。")
     guide = guidance(request,http,story) if request.provider != "Ollama" else None
+    if guide and guide.task == "澄清" and can_plan(request):
+        return dict(task="澄清", report=guide.focus or "请补充明确的主体或事件。", section=guide.section, sources=[])
+    if guide and can_plan(request) and (request.mode == "编排" or guide.task in ("编排", "拆解")):
+        if guide.task not in ("编排", "拆解") or not guide.draft:
+            raise HTTPException(422, "未得到可核对的跨板块方案，请补充事实和事件。")
+        preview = story_plan.preview(project_id, request, guide.draft)
+        return dict(task="编排", section=guide.section, sources=[], plan=preview)
+    if guide and guide.task in ("编排", "澄清") and request.mode == "自动":
+        raise HTTPException(409, "当前对话不允许编排，请切换到作品作者视图。")
     task = guide.task if request.mode == "自动" else request.mode
     section = request.section or (guide.section if guide else "人物")
     if request.readonly and task == "拆解":
