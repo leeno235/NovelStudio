@@ -1,0 +1,25 @@
+.nsPlan{margin:10px 0;padding:14px;border:1px solid #d4e2d8;border-radius:12px;background:#fafcf9;font-size:14px;white-space:normal}
+.nsPath{display:grid;grid-template-columns:minmax(80px,25%) 1fr;gap:10px;margin-bottom:10px}
+.nsPath .joint{background:#f7e8c1;color:#704811;padding:2px 4px;border-radius:4px}
+.nsPlan .nsStoryGroup{display:block;margin:12px 0;padding:10px 0 0;border-top:1px solid #d4e2d8;overflow:visible}
+.nsStoryGroup>strong{font-size:13px;color:#37654b}
+.nsStoryFact{margin:6px 0;line-height:1.65}
+.nsStoryFact small{color:#54665a}
+.nsStoryFact details{font-size:12px;color:#5d695f}
+.nsImpact{border-top:1px solid #d4e2d8;margin:8px 0;padding-top:6px}
+.nsImpact ul{margin:0;padding-left:20px}
+.nsDecision{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ns .nsDecision button:first-child{background:#35674f;color:white;padding:7px 12px;border-radius:8px}
+.ns .nsTasks .nsHint{width:100%;color:#5c6c61;line-height:1.55}
+
+.nsDialogue{color:#2b463b;overflow-wrap:anywhere}
+.nsDialogue .nsPick{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.nsDialogue .nsPick b{margin-right:auto}
+.nsDialogue .nsClaim,.nsDialogue .nsPreview{display:block;border-top:1px solid #d3e1d7;padding:10px 0;line-height:1.7;overflow:visible}
+.nsDialogue .nsClaim label{display:block;cursor:pointer}
+.nsClaim input{accent-color:#285f49;margin:0 8px 0 0;vertical-align:middle;width:16px;height:16px}
+.nsDialogue .nsClaim small{display:block;color:#52655b}
+.nsDialogue summary{cursor:pointer;font-size:13px}
+.nsDialogue .nsDifference{background:#fcf1d6;padding:7px 10px;margin:6px 0;color:#714616;border-radius:6px}
+.nsDialogue .nsPreview{background:#e8f2ed;padding:12px;border-radius:8px}
+.nsDialogue [role=alert]{color:#963b24}

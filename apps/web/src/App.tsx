@@ -8,7 +8,7 @@ import "./App.css";
 import {LibraryIndex,ProjectWriting,type Recent} from "./Warehouse"
 import { Studio, Rail, WarehouseSettings } from "./Studio";
 
-interface Project {
+export interface Project {
   id: number;
   name: string;
   description: string;
@@ -482,7 +482,7 @@ function App() {
   }
   const selected = projects.find(p => p.id === scope);
   if (home) return <Studio key={selected?.id ?? 0} projects={projects} selected={selected}
-    choose={setScope} warehouse={warehouse} />;
+    choose={setScope} warehouse={warehouse} created={project=>{setProjects(items=>[project,...items]);setScope(project.id)}} />;
   return (
     <div className="app-shell">
       <Rail home={false} onHome={() => {setScope(activeProject?.id ?? scope); setHome(true)}} onWarehouse={returnToOverview} />
