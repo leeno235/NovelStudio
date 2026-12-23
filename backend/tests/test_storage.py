@@ -77,7 +77,7 @@ class StorageTests(unittest.TestCase):
         with patch.object(settings,"extract_settings",return_value=result):
             candidate=settings.extract_setting_input(1,source["id"])["candidates"][0]
         self.assertFalse(settings.list_settings(1))
-        plan=settings.Confirmation(selections=[settings.Selection(candidate_id=candidate["id"])])
+        plan=settings.review_candidate(1,candidate)
         with patch.dict("os.environ", NOVELSTUDIO_OLLAMA_MODEL=""):
             for _ in range(2):
                 settings.confirm_setting_changes(1,"once",plan)

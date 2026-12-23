@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 class ExtractedSetting(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+    section: str | None = Field(default=None,pattern='^(人物|世界观|剧情|正文)$')
     subject: str | None = Field(default=None, min_length=1, max_length=200)
     attribute: str | None = Field(default=None, min_length=1, max_length=200)
     value: str | None = Field(default=None, min_length=1, max_length=2000)
@@ -42,7 +43,7 @@ def extract_settings(original_text: str, related_settings: list[dict], section: 
     instructions = (
         "对同一人物逐项提取全部明确属性，每项独立生成一个候选，重复使用准确的人名。"
         "年龄、性格、职业、爱好、外貌等必须分开。属性名用中文，允许任意自定义属性，保留作者指定的字段名。"
-        "同一属性有多个并列值时合并成一条。禁止用人物简介、描述或属性作为总字段。"
+        "并列值必须分别输出，每项用section标明实际板块，保留各自限定。禁止用人物简介、描述或属性作为总字段。"
         "只提取本次输入里的内容，不补齐未提到的字段，不能把参考资料作为新候选。"
         if section == "人物" else ""
     )
@@ -71,6 +72,13 @@ def extract_settings(original_text: str, related_settings: list[dict], section: 
                 "content": (
                     f"从作者原文提取{focus}，每条独立输出主体 subject、属性 attribute 和取值 value。"
                     f"{instructions}"
+                    "明确领用、持有或已完成交接的物件，以物件为主体，属性写持有人，取值写当前持有人的原文姓名。"
+                    "已收下或签收的交接只输出收取方，不能把交出方也列为现持有人。多次交接要按各自句子配对。"
+                    "物件来源单列为来源，不把凭条或持有人曾参与的线路写入持有人字段。"
+                    "一个事实输出一条完整记录，主体、属性、取值不可各拆成一条。"
+                    "时间状语只定位事件，不另造时间顺序命题。指令前缀不是人名。"
+                    "原文中状态变化的完整部位、程度、方向和限定词必须保留，不能概括为笼统的事件或动作。"
+                    "具体状态用有语义的字段名，如身体状态、心理状态、通行规则。不同主体不得合并。"
                     "已有设定只用于辨认主体和属性名称，候选值必须来自作者原文。"
                     "指代、语义或创作意图不清楚时，填写 clarification 说明需要确认的信息。"
                     "缺失字段填 null。无需提出新设定。原文中没有设定时返回空候选列表。"

@@ -148,6 +148,13 @@ def restore(body:Restore,request:Request):
                     raise HTTPException(422,"备份在读取期间发生变化")
                 with closing(sqlite3.connect(staged)) as src, closing(sqlite3.connect(database.DB_PATH)) as dst:
                     src.execute("PRAGMA trusted_schema=OFF")
+                    # Upgrade only the staged copy of a compatible MVP 1 snapshot.
+                    from .timeline import create_timeline_tables
+                    from .grounding import create_review_schema
+                    create_timeline_tables(src)
+                    create_review_schema(src)
+                    from .setting_schema import migrate_dialogue
+                    migrate_dialogue(src)
                     if schema(src)!=schema(dst):
                         raise HTTPException(422,"数据库结构与当前版本不一致，未执行恢复")
                     check(src)

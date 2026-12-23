@@ -7,7 +7,9 @@ from pydantic import BaseModel, Field
 
 from .database import get_connection, get_current_time
 from .storage import router as storage_router, initialize_storage, storage_guard
-from .setting_schema import create_setting_tables
+from .setting_schema import create_setting_tables, migrate_dialogue
+from .storylines import router as storylines_router
+from .timeline import create_timeline_tables, router as timeline_router
 from .settings import router as settings_router
 from .assist import router as assist_router
 from .chat import router as chat_router
@@ -45,6 +47,8 @@ def init_database():
 
         create_setting_tables(conn)
         create_workspace_tables(conn)
+        create_timeline_tables(conn)
+        migrate_dialogue(conn)
     initialize_storage()
 
 
@@ -75,6 +79,8 @@ app = FastAPI(
 )
 app.middleware("http")(storage_guard)
 app.include_router(storage_router)
+app.include_router(timeline_router)
+app.include_router(storylines_router)
 app.include_router(settings_router)
 app.include_router(chat_router)
 app.include_router(workspace_router)

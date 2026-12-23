@@ -32,6 +32,9 @@ def create_setting_tables(conn: sqlite3.Connection) -> None:
         ON setting_candidates (project_id, input_id)
     """)
 
+    from .grounding import create_review_schema
+    create_review_schema(conn)
+
     # Commit the authorized plan before applying it so recovery can reuse its ID.
     conn.execute("""
         CREATE TABLE IF NOT EXISTS setting_submissions (
@@ -128,9 +131,6 @@ def create_setting_tables(conn: sqlite3.Connection) -> None:
         """)
         if conn.execute("SELECT 1 FROM settings WHERE entity_id IS NULL").fetchone():
             raise sqlite3.IntegrityError("Unresolved legacy subject")
-    conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS active_entity_attribute
-                    ON settings(project_id,entity_id,attribute COLLATE NOCASE)
-                    WHERE deleted_at IS NULL""")
     for action in ("INSERT", "UPDATE"):
         conn.execute(f"""
             CREATE TRIGGER IF NOT EXISTS validate_entity_{action}
@@ -142,3 +142,24 @@ def create_setting_tables(conn: sqlite3.Connection) -> None:
             )
             BEGIN SELECT RAISE(ABORT,'invalid entity binding'); END
         """)
+
+
+def migrate_dialogue(conn):
+    for table, fields in {
+        "settings": {"series_id": "INTEGER NOT NULL DEFAULT 0", "global_end": "INTEGER"},
+        "setting_history": {"series_id": "INTEGER NOT NULL DEFAULT 0", "global_end": "INTEGER"},
+    }.items():
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, kind in fields.items():
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+    conn.execute("""CREATE TABLE IF NOT EXISTS setting_sources (
+        project_id INTEGER NOT NULL, setting_id INTEGER NOT NULL, version INTEGER NOT NULL,
+        input_id INTEGER NOT NULL, source_ref TEXT NOT NULL, evidence TEXT NOT NULL,
+        PRIMARY KEY(setting_id,version,input_id,source_ref),
+        FOREIGN KEY(project_id,setting_id) REFERENCES settings(project_id,id) ON DELETE CASCADE,
+        FOREIGN KEY(project_id,input_id) REFERENCES setting_inputs(project_id,id))""")
+    conn.execute("""INSERT OR IGNORE INTO setting_sources
+        SELECT s.project_id,s.id,s.version,s.input_id,'input-'||s.input_id,i.original_text
+        FROM settings s JOIN setting_inputs i ON i.id=s.input_id
+        WHERE NOT EXISTS (SELECT 1 FROM setting_sources x WHERE x.setting_id=s.id)""")

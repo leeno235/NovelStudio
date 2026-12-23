@@ -15,7 +15,7 @@ class ModelRoles(unittest.TestCase):
         db = Mock()
         db.execute.return_value.fetchone.return_value = {"name": "测试作品", "description": ""}
         for name, value in [
-            ("get_connection", Mock(return_value=db)),
+            ("get_connection", Mock(return_value=db)), ("time_context",Mock(return_value="")),
             ("structured_task", Mock(return_value=assist.SearchTerms(terms=[]))),
             ("chat", Mock()), ("lookup", Mock()),
         ]:
