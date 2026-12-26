@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>故事时间与叙事编排 · NovelStudio</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --paper:#f3f5f3;--ink:#182f34;--soft:#52666b;--card:#fff;--rule:#dbe3e1;--path:#829596;
+  --north:#087464;--south:#405bb1;--warm:#a34b1b;--tint:#fff1df;--mint:#e2f4ed;--sky:#e9effe;
+  --grip:#fff;--grid:color-mix(in srgb,var(--path) 22%,transparent)
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  --paper:#10191b;--ink:#e1f0ee;--soft:#a5bbbc;--card:#192528;--rule:#34494c;--path:#899fa0;
+  --north:#7cdbc3;--south:#a2bafa;--warm:#ffc487;--tint:#3c3023;--mint:#1a3933;--sky:#222f4b;--grip:#142b31
+ }
+}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:auto;padding:18px clamp(12px,3vw,38px) 30px}
+header,.row,.choices,footer,.sequence,.order,.facts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+header,footer,.note,small{font-size:13px;color:var(--soft)}
+header strong{letter-spacing:.11em;color:var(--north);font-size:13px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.35;margin:9px 0 14px;letter-spacing:-.025em}
+h2{font-size:17px;display:flex;align-items:center;gap:10px}
+h2 span{font:600 13px ui-monospace,monospace;color:var(--north)}
+h3{font-size:15px}
+section{padding:clamp(14px,2.5vw,24px);border:1px solid var(--rule);background:var(--card);border-radius:17px;margin-top:14px}
+button{font:inherit;font-size:14px;font-weight:500;cursor:pointer;border-radius:9px;border:1px solid var(--rule);background:var(--card);color:inherit;min-height:37px;padding:6px 13px}
+button:hover:not(:disabled){border-color:var(--north)}
+button[aria-pressed=true]{color:var(--card);background:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.48;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+button#reset{font-size:13px;background:transparent}
+.note{margin-top:5px}
+#relation{color:var(--north);font-weight:600;font-size:15px}
+#plot{position:relative;margin:35px 20px 8px 118px;user-select:none}
+#grid{position:absolute;inset:0;background:repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px 5%);pointer-events:none}
+#grid span{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+#grid i{font-style:normal;display:block;position:absolute;transform:translateX(-50%);color:var(--soft);font-size:12px;top:-23px}
+#overlap{position:absolute;top:0;height:66.666%;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--grid) 4px 6px)}
+.lane{height:60px;position:relative;display:flex;align-items:center}
+.lane::before{content:"";height:4px;border-radius:4px;width:100%;background:var(--grid)}
+.north{--line:var(--north);--fade:var(--mint)}
+.south{--line:var(--south);--fade:var(--sky)}
+.message{--line:var(--warm);--fade:var(--tint)}
+.lane-label{position:absolute;left:-118px;width:97px;line-height:1.5;font-size:14px}
+.lane-label strong{font-weight:600;color:var(--line);display:block}
+.lane-label output{color:var(--soft);font-size:13px;white-space:nowrap}
+.bar,.pin,#window,#xzone,#xmark{position:absolute;touch-action:none}
+.bar{height:26px;border-radius:7px;cursor:grab;background:var(--line);display:grid;place-items:center;color:var(--grip)}
+.bar::before{content:"";height:11px;width:min(10px,35%);background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px);opacity:.74}
+.bar::after{content:"";position:absolute;inset:-9px 0}
+.pin{width:30px;height:46px;display:grid;place-items:center;transform:translateX(-50%);cursor:ew-resize;color:var(--line);z-index:1}
+.pin span{width:23px;height:34px;line-height:30px;text-align:center;font:bold 13px/30px ui-monospace,monospace;background:var(--card);border:2px solid var(--line);border-radius:8px;box-shadow:0 2px 4px #0001}
+.pin:hover span,.pin.active span{background:var(--fade)}
+.lane.tight .pin:nth-last-child(2){transform:translateX(-82%)}
+.lane.tight .pin:last-child{transform:translateX(-18%)}
+.lane.tight .bar{z-index:2}
+.active{z-index:3}
+.bar.active,.beat.active,#xzone.active{cursor:grabbing}
+#xzone{inset:6px 0;cursor:crosshair;display:flex;align-items:center}
+#window{height:24px;background:repeating-linear-gradient(120deg,var(--fade) 0 6px,color-mix(in srgb,var(--warm) 28%,var(--card)) 6px 8px);border-inline:2px dashed var(--line);pointer-events:none}
+#xmark{width:33px;text-align:center;line-height:33px;border-radius:50%;background:var(--warm);color:var(--grip);transform:translateX(-50%);font-weight:700;cursor:grab}
+#xmark[hidden]{display:none}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 22px;padding-top:10px;border-top:1px solid var(--rule)}
+.controls label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:13px}
+.controls output{color:var(--line);font-weight:700;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--line);grid-column:1/-1;margin:0;height:29px;cursor:ew-resize}
+#compare{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
+#verdict{font-weight:600;color:var(--warm)}
+#xhelp{min-height:21px}
+.sequence{flex-wrap:nowrap;margin:15px 0 0;align-items:stretch;gap:9px}
+.beat{flex:1;min-width:0;display:grid;align-content:center;justify-items:center;gap:2px;padding:10px 2px;border-radius:11px;background:var(--fade);touch-action:none;user-select:none;cursor:grab;position:relative}
+.beat::before{content:"";height:6px;width:21px;background:radial-gradient(var(--line) 1px,transparent 1.5px) 0 0/5px 5px;opacity:.7;margin-bottom:3px}
+.beat strong{font-size:14px;font-weight:600;color:var(--line)}
+.beat small{font-size:12px;color:var(--ink)}
+.beat.active{outline:2px solid var(--line);transform:translate(var(--dx),var(--dy));box-shadow:0 5px 18px #0002}
+.beat.target{outline:2px dashed var(--line);outline-offset:2px}
+#graph{display:block;width:100%;overflow:visible;margin:12px 0}
+svg text{fill:var(--ink);font:600 14px "Microsoft YaHei",system-ui,sans-serif;pointer-events:none;user-select:none}
+svg .key{font:bold 15px ui-monospace,monospace}
+svg line{stroke-width:1.9;stroke:var(--path)}
+svg .extra{stroke:var(--warm);stroke-dasharray:5 4;stroke-width:2.4}
+svg g{cursor:grab;touch-action:none}
+svg g:active{cursor:grabbing}
+.facts{align-items:flex-start;border-top:1px solid var(--rule);padding-top:14px;gap:18px}
+.facts>div{flex:1 1 260px}
+#answer{font-size:18px;color:var(--north)}
+.order{gap:5px;margin-top:6px;font-size:13px}
+.order b{font:bold 14px monospace;background:var(--paper);border-radius:5px;min-width:26px;text-align:center;padding:4px}
+.order b[data-key=X]{background:var(--tint);color:var(--warm)}
+.order b[data-key=B]{background:var(--sky);color:var(--south)}
+footer{padding:16px 0;gap:14px}
+a{color:var(--north);text-underline-offset:3px}
+@media(max-width:740px){
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .choices{gap:5px;width:100%}
+ .choices button{flex:1;padding:6px;font-size:13px}
+ #plot{margin-left:90px;margin-right:14px}
+ .lane-label{font-size:13px;left:-90px;width:76px}
+ .lane-label output{font-size:12px}
+ .pin{width:23px}
+ .pin span{width:19px}
+ h2{font-size:16px}
+}
+@media(max-width:520px){
+ main{padding-top:10px}
+ header strong{font-size:12px}
+ header .name{display:none}
+ .sequence{display:flex;flex-direction:column;gap:6px}
+ .beat{grid-template-columns:22px 1fr 1fr auto;justify-items:start;align-items:center;min-height:46px;padding:7px 12px}
+ .beat::before{margin:0}
+ #modes button{min-height:50px;line-height:1.4;text-wrap:balance}
+ .choices button{padding-inline:4px}
+ #relation{font-size:14px}
+ #graph{max-width:350px;margin-inline:auto}
+}
+@media(pointer:coarse){button,input[type=range]{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>NOVELSTUDIO　<span class="name">/　</span>MVP 2</strong><button id="reset">↺　还原示例</button></header>
+<h1>北线收到密报时，南线出发了吗？</h1>
+<section aria-labelledby="clock">
+  <div class="row"><h2 id="clock"><span>01</span>故事时间</h2><output id="relation"></output></div>
+  <p class="note">拖动色条平移整段行动，拖动字母调整起止。斜纹标出重合时段，橙色区域是密报可能到达的时间。</p>
+  <div id="plot">
+    <div id="grid" aria-hidden="true"></div>
+    <div id="overlap"></div>
+    <div class="lane north">
+      <div class="lane-label"><strong>北线运药</strong><output id="north"></output></div>
+      <div class="bar" data-move="AC" aria-label="平移北线" role="slider" tabindex="0"></div>
+      <div class="pin" data-move="A"><span>A</span></div><div class="pin" data-move="C"><span>C</span></div>
+    </div>
+    <div class="lane south">
+      <div class="lane-label"><strong>南线搜救</strong><output id="south"></output></div>
+      <div class="bar" data-move="BD" aria-label="平移南线" role="slider" tabindex="0"></div>
+      <div class="pin" data-move="B"><span>B</span></div><div class="pin" data-move="D"><span>D</span></div>
+    </div>
+    <div class="lane message">
+      <div class="lane-label"><strong>X 收到密报</strong><output id="when"></output></div>
+      <div id="xzone" data-move="X" role="slider" tabindex="0" aria-label="选择密报时刻，按 Delete 取消定时">
+        <div id="window"></div><div id="xmark" hidden>X</div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label class="north">A　北队启航<output></output><input type="range" min="0" max="20" data-time="A"></label>
+    <label class="north">C　北队抵港<output></output><input type="range" min="0" max="20" data-time="C"></label>
+    <label class="south">B　南队出发<output></output><input type="range" min="0" max="20" data-time="B"></label>
+    <label class="south">D　南队收队<output></output><input type="range" min="0" max="20" data-time="D"></label>
+  </div>
+  <div class="row" id="compare">
+    <output id="verdict" aria-live="polite"></output>
+    <div class="choices" role="group" aria-label="密报与南队出发的先后关系">
+      <button data-edge="">只给上下界</button><button data-edge="XB">X 早于 B</button><button data-edge="BX">B 早于 X</button>
+    </div>
+  </div>
+  <p id="xhelp" class="note"></p>
+</section>
+<section aria-labelledby="narration">
+  <div class="row"><h2 id="narration"><span>02</span>叙述顺序</h2>
+    <div id="modes" class="choices" role="group" aria-label="叙述方式">
+      <button data-mode="0">双线交替</button><button data-mode="1">先写收队再回溯</button><button data-mode="2">南线中插入北线</button>
+    </div>
+  </div>
+  <div class="sequence" id="story" role="list" aria-label="正文段落顺序"></div>
+  <p class="note" id="storyhelp">拖动片段或聚焦后用左右方向键改写讲述顺序。正文可以回溯，故事时间保持不变。</p>
+</section>
+<section aria-labelledby="model">
+  <div class="row"><h2 id="model"><span>03</span>时间约束与查询</h2><span id="delta" class="note"></span></div>
+  <p class="note">箭头指向较晚的事件。可拖动节点整理布局，位置不影响先后。相同时刻合并展示。</p>
+  <figure><svg id="graph" role="img" aria-label="事件先后关系"></svg></figure>
+  <div class="facts" aria-live="polite">
+    <div><h3 id="conclusion"></h3><div id="orders"></div><p id="reason" class="note"></p></div>
+    <div><h3>林岚是向导 · 设定在 [B, C) 生效</h3><strong id="answer"></strong><p id="scope" class="note"></p>
+    <p class="note">时间条件只判断设定是否生效。人物是否知道密报还需另行判断。</p></div>
+  </div>
+</section>
+<footer><span>离线推演 · 时间坐标与同时发生用于演示，不读取或修改作品。</span><a href="examples/timeline_demo.py">查看默认案例的后端验证脚本</a></footer>
+</main>
+<script>
+"use strict"
+const get = id => document.getElementById(id)
+const all = selector => [...document.querySelectorAll(selector)]
+const clamp = (n,lo,hi) => Math.max(lo,Math.min(n,hi))
+const actions = {A:"北队启航",C:"北队抵港",B:"南队出发",D:"南队收队",X:"收到密报"}
+const lines = {A:"north",C:"north",X:"message",B:"south",D:"south"}
+const original = {A:2,B:5,C:10,D:19}
+const presets = ["ABXCD","DABXCD","BAXCD"]
+const ends = {A:"C",B:"D",C:"A",D:"B"}
+const sliders = all("input[data-time]")
+const handles = all("[data-move]")
+const relations = all("[data-edge]")
+const modes = all("[data-mode]")
+const bounds = id => "AB".includes(id) ? [0,time[ends[id]]-1] : [time[ends[id]]+1,20]
+const midpoint = () => ((constraint==="BX"?time.B:time.A)+(constraint==="XB"?time.B:time.C))/2
+const pct = n => n*5+"%"
+const interval = (a,b) => "["+a+", "+b+")"
+const place = (element,a,b) => {
+  element.style.left=pct(a)
+  element.style.width=pct(Math.max(0,b-a))
+}
+let time, fixed, constraint, story, preset
+const layout = new Map()
+get("grid").innerHTML = [0,5,10,15,20].map(t=>'<span style="left:'+pct(t)+'"><i>'+t+'</i></span>').join("")
+
+function overlapText({A,B,C,D}) {
+  const start=Math.max(A,B), end=Math.min(C,D)
+  if(start>=end) return (C<=B?"北线在前":"南线在前") + (start===end?" · 首尾相接":" · 无重合")
+  let line
+  if(A===B && C===D) line="起止相同"
+  else if(A===B) line="同时开始"
+  else if(C===D) line="同时结束"
+  else if(A<B && C>D) line="北线时段包含南线"
+  else if(B<A && D>C) line="南线时段包含北线"
+  else line=A<B?"北线先开始、先结束":"南线先开始、先结束"
+  return line+" · 重合 "+interval(start,end)
+}
+
+// 同时刻共享锚点，叙述记录仍引用各自的事件。未定的 X 仅有先后约束。
+function buildGraph(){
+  const values=fixed===null ? time : {...time,X:fixed}
+  const groups=new Map(), key={}
+  for(const [id,t] of Object.entries(values)) groups.set(t,(groups.get(t)||"")+id)
+  const slots=[...groups.keys()].sort((a,b)=>a-b).map(t=>groups.get(t))
+  const nodes=[...slots], edges=[]
+  for(const group of nodes) for(const id of group) key[id]=group
+  const add=(a,b)=>edges.push([a,b])
+  for(let i=1;i<slots.length;i++) add(slots[i-1],slots[i])
+  if(fixed===null){
+    nodes.push("X")
+    key.X="X"
+    add(key.A,"X")
+    add("X",key.C)
+    if(constraint) add(key[constraint[0]],key[constraint[1]])
+  }
+  const reachable={}
+  for(const node of nodes){
+    const seen=new Set([node])
+    for(const u of seen) for(const [v,w] of edges) if(u===v) seen.add(w)
+    reachable[node]=seen
+  }
+  const earlier=(a,b)=>key[a]!==key[b] && reachable[key[a]].has(key[b])
+  const relation=key.B===key.X?"equal":earlier("B","X")?"BX":earlier("X","B")?"XB":""
+  return {nodes,slots,edges,key,values,earlier,relation}
+}
+
+// 五个事件可穷举拓扑排列。实际作品只需判断可达性。
+function enumerate(nodes,edges,done=[]){
+  if(!nodes.length) return [done]
+  return nodes.filter(v=>!edges.some(([a,b])=>b===v && nodes.includes(a)))
+    .flatMap(v=>enumerate(nodes.filter(u=>u!==v),edges,[...done,v]))
+}
+function readings(graph){
+  const {nodes,edges,key,earlier,relation}=graph
+  const orders=enumerate(nodes,edges)
+  get("conclusion").textContent="合法的线性排列 · "+orders.length+" 种"
+  get("orders").innerHTML=orders.map(order=>'<div class="order">'+order.map(id=>'<b data-key="'+id+'">'+[...id].join("=")+'</b>').join(" → ")+'</div>').join("")
+  const before=Object.keys(actions).filter(id=>earlier(id,"X")).sort((a,b)=>time[a]-time[b])
+  get("reason").textContent="可证明早于 X 的事件为 "+before.join("、")+"。"+(!relation?"X 与 B 双向不可达，无法断定同时。":"")
+  get("verdict").textContent={"":"X 与 B 先后未定",equal:"X 与 B 同时发生",XB:"收到密报时，南线还未出发",BX:"收到密报时，南线已经出发"}[relation]
+  const valid=earlier("B","C")
+  const covered=Object.keys(actions).filter(id=>(key.B===key[id] || earlier("B",id)) && earlier(id,"C"))
+  get("answer").textContent=valid ? (covered.includes("X")?"在 X 可以查到":"在 X 查不到这条设定") : "无法建立这个区间"
+  get("scope").textContent=valid ? "覆盖节点为 "+covered.join("、")+"。"+(relation==="equal"?"X 与起点 B 同时，包含起点。":relation==="BX"?"存在路径 B → X → C。":"缺少从 B 到 X 的路径。") : "起点 B 须早于终点 C。请将南队出发移到北队抵港之前。"
+  get("delta").textContent=fixed!==null ? "X 已定位在 "+fixed : constraint ? "虚线新增 "+constraint[0]+" → "+constraint[1] : "只指定 A < X < C"
+}
+function sliderInfo(el,min,max,value,text){
+  for(const [k,v] of Object.entries({min,max,now:value,text})) el.setAttribute("aria-value"+k,v)
+}
+function timeline(){
+  const {A,B,C,D}=time
+  const tickWidth=get("plot").clientWidth/20
+  get("relation").textContent=overlapText(time)
+  get("north").textContent=interval(A,C)
+  get("south").textContent=interval(B,D)
+  place(get("overlap"),Math.max(A,B),Math.min(C,D))
+  const lo=constraint==="BX"?B:A, hi=constraint==="XB"?B:C
+  get("when").textContent=fixed===null?"("+lo+", "+hi+")":"时刻 "+fixed
+  get("window").hidden=fixed!==null
+  place(get("window"),lo,hi)
+  get("xmark").hidden=fixed===null
+  if(fixed!==null) get("xmark").style.left=pct(fixed)
+  sliderInfo(get("xzone"),A+0.1,C-0.1,fixed??(lo+hi)/2,fixed===null?"时刻未定，晚于 "+lo+" 且早于 "+hi:"时刻 "+fixed)
+  for(const handle of handles){
+    const id=handle.dataset.move
+    if(id==="X") continue
+    const start=time[id[0]],end=time[id[1]]
+    if(id.length===1) handle.style.left=pct(start)
+    else{
+      place(handle,start,end)
+      handle.parentElement.classList.toggle("tight",(end-start)*tickWidth<40)
+      sliderInfo(handle,0,20-(end-start),start,interval(start,end))
+    }
+  }
+  for(const input of sliders){
+    const id=input.dataset.time
+    const [lo,hi]=bounds(id)
+    input.min=lo
+    input.max=hi
+    input.value=time[id]
+    input.previousElementSibling.value=time[id]
+  }
+  for(const button of relations){
+    button.disabled=!!button.dataset.edge && !(A<B && B<C)
+    button.setAttribute("aria-pressed",String(fixed===null && button.dataset.edge===constraint))
+  }
+  get("xhelp").textContent=(fixed===null?"在密报行点选或拖动，可给 X 指定时刻。":"拖动 X 可修改时刻，点「只给上下界」可取消定时。")+
+    (A<B && B<C?"":"B 位于北线边界或外侧，先后由边界确定。")
+}
+function render(){
+  const graph=buildGraph()
+  timeline()
+  readings(graph)
+  draw(graph)
+  showStory()
+}
+function setMode(i){
+  preset=i
+  story=[...presets[i]]
+  showStory()
+}
+function reset(){
+  time={...original}
+  fixed=null
+  constraint=""
+  layout.clear()
+  setMode(0)
+  render()
+}
+function updateTime(id,n,start=time,x=fixed,edge=constraint){
+  if(id==="X"){
+    fixed=clamp(Math.round(n*10),time.A*10+1,time.C*10-1)/10
+    constraint=""
+  }else{
+    time={...start}
+    if(id.length===2){
+      const [a,b]=id
+      const diff=clamp(Math.round(n)-start[a],-start[a],20-start[b])
+      time[a]+=diff
+      time[b]+=diff
+      if(id==="AC" && x!==null) x+=diff
+    }else{
+      const [min,max]=bounds(id)
+      time[id]=clamp(Math.round(n),min,max)
+    }
+    fixed=x===null ? null : clamp(Math.round(x*10),time.A*10+1,time.C*10-1)/10
+    constraint=time.A<time.B && time.B<time.C ? edge : ""
+  }
+  render()
+}
+
+function drag(el,start){
+  el.addEventListener("pointerdown",event=>{
+    if(!event.isPrimary || event.button!==0) return
+    event.preventDefault()
+    const id=event.pointerId
+    const {move,end}=start(event)
+    el.setPointerCapture(id)
+    el.classList.add("active")
+    const step=e=>{if(e.pointerId===id)move(e)}
+    function finish(e){
+      if(e.pointerId!==id)return
+      el.removeEventListener("pointermove",step)
+      for(const name of ["pointerup","pointercancel","lostpointercapture"]) el.removeEventListener(name,finish)
+      el.classList.remove("active")
+      if(el.hasPointerCapture(id)) el.releasePointerCapture(id)
+      if(end) end(e.type==="pointerup")
+    }
+    el.addEventListener("pointermove",step)
+    for(const name of ["pointerup","pointercancel","lostpointercapture"]) el.addEventListener(name,finish)
+  })
+}
+for(const el of handles){
+  const id=el.dataset.move
+  drag(el,e=>{
+    const rect=get("plot").getBoundingClientRect(), start={...time}, x=fixed, edge=constraint
+    const point=ev=>20*(ev.clientX-rect.left)/rect.width
+    function move(ev){
+      const at=id==="X" ? point(ev) : start[id[0]]+point(ev)-point(e)
+      updateTime(id,at,start,x,edge)
+    }
+    if(id==="X") move(e)
+    return {move}
+  })
+  el.addEventListener("keydown",e=>{
+    if(id==="X" && e.key==="Delete"){relations[0].click();return}
+    const step=id==="X" ? .1 : 1
+    const dirs={ArrowLeft:-step,ArrowDown:-step,ArrowRight:step,ArrowUp:step,Home:-20,End:20}
+    if(!(e.key in dirs))return
+    e.preventDefault()
+    updateTime(id,(id==="X" ? fixed??midpoint() : time[id[0]])+dirs[e.key])
+  })
+}
+for(const input of sliders) input.addEventListener("input",()=>updateTime(input.dataset.time,input.valueAsNumber))
+for(const btn of relations) btn.addEventListener("click",()=>{
+  constraint=btn.dataset.edge
+  fixed=null
+  render()
+})
+for(const btn of modes) btn.addEventListener("click",()=>setMode(Number(btn.dataset.mode)))
+get("reset").addEventListener("click",reset)
+
+function reorder(from,to){
+  if(from===to) return
+  const [entry]=story.splice(from,1)
+  story.splice(to,0,entry)
+  preset=presets.indexOf(story.join(""))
+  showStory()
+  get("story").children[to].focus({preventScroll:true})
+}
+function showStory(){
+  for(const btn of modes) btn.setAttribute("aria-pressed",String(Number(btn.dataset.mode)===preset))
+  const parent=get("story")
+  if(parent.dataset.sequence!==story.join("")){
+    parent.dataset.sequence=story.join("")
+    parent.innerHTML=story.map((id,i)=>
+      '<div role="listitem" tabindex="0" class="beat '+lines[id]+'" aria-describedby="storyhelp">'+
+      '<small>第 '+(i+1)+' 段</small><strong>'+id+' '+actions[id]+'</strong><small></small></div>').join("")
+    const list=[...parent.children]
+    list.forEach((beat,i)=>{
+      beat.addEventListener("keydown",e=>{
+        const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key]
+        if(offset){e.preventDefault();reorder(i,clamp(i+offset,0,story.length-1))}
+      })
+      drag(beat,start=>{
+        const boxes=list.map(b=>b.getBoundingClientRect())
+        let target=i
+        return {
+          move(e){
+            const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+            beat.style.setProperty("--dx",dx+"px")
+            beat.style.setProperty("--dy",dy+"px")
+            const distance=boxes.map(b=>Math.hypot(b.x+b.width/2-e.clientX,b.y+b.height/2-e.clientY))
+            target=distance.indexOf(Math.min(...distance))
+            list.forEach((v,j)=>v.classList.toggle("target",j===target && i!==j))
+          },
+          end(commit){
+            list.forEach(v=>v.classList.remove("target"))
+            if(commit)reorder(i,target)
+          }
+        }
+      })
+    })
+  }
+  story.forEach((id,i)=>{
+    const at=id==="X"?fixed:time[id]
+    parent.children[i].lastElementChild.textContent=at===null?"时刻未定":"时刻 "+at
+  })
+}
+
+// 节点坐标只供布局。可达性完全由 buildGraph 产生的边决定。
+let layoutKey=""
+function draw({nodes,slots,edges,key,values}){
+  const svg=get("graph"), width=svg.clientWidth
+  if(!width)return
+  const portrait=width<575, split=fixed===null
+  const height=portrait ? Math.max(250,(slots.length-1)*85+66) : split ? 168:86
+  const cross=portrait?width:height, primary=portrait?height:width
+  const w=portrait ? Math.min(137,split?width*.38:width*.7) : Math.min(151,width/slots.length-20)
+  const half=w/2, h=26, pad=portrait?h+5:half+6
+  const signature=nodes.join("-")+":"+width
+  if(layoutKey!==signature){layout.clear();layoutKey=signature}
+  function pos(main,side){return portrait?[side,main]:[main,side]}
+  const points={}
+  slots.forEach((id,i)=>{
+    const main=pad+(primary-2*pad)*i/(slots.length-1)
+    points[id]=pos(main,split ? cross*.26 : cross*.5)
+  })
+  if(split){
+    const axis=portrait?1:0
+    let center=(points[key.A][axis]+points[key.C][axis])/2
+    if(time.A<time.B && time.B<time.C)center=points[key.B][axis]
+    points.X=pos(center,cross*.74)
+  }
+  for(const [id,p] of layout)points[id]=p
+  svg.setAttribute("viewBox","0 0 "+width+" "+height)
+  svg.setAttribute("height",height)
+  svg.setAttribute("aria-label",edges.map(([a,b])=>a+" 早于 "+b).join("，"))
+  const marker=color=>'<marker id="arr-'+color+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--'+color+')" d="M0 0 L7 3.5 L0 7 Z"/></marker>'
+  let markup="<defs>"+marker("path")+marker("warm")+"</defs>"
+  for(const [a,b] of edges){
+    const explicit=constraint && (a==="X" && b===key.B || b==="X" && a===key.B)
+    markup+='<line class="'+(explicit?"extra":"")+'" marker-end="url(#arr-'+(explicit?"warm":"path")+')"/>'
+  }
+  for(const id of nodes){
+    const combined=id.length>1
+    const color=combined?"ink":id==="X"?"warm":lines[id]
+    const fill=combined?"paper":{north:"mint",south:"sky",warm:"tint"}[color]
+    const title=combined?[...id].map(k=>actions[k]).join("、"):actions[id]
+    const label=combined?"同时发生":actions[id]
+    const at=values[id[0]]
+    markup+='<g data-node="'+id+'" text-anchor="middle"><title>'+title+' · 拖动整理布局</title>'+
+      '<rect x="'+(-half)+'" y="-26" width="'+w+'" height="52" rx="10" fill="var(--'+fill+')"/>'+
+      '<text class="key" y="-5" style="fill:var(--'+color+')">'+[...id].join("=")+(at===undefined?" · ?":" · "+at)+'</text>'+
+      '<text y="15">'+label+'</text></g>'
+  }
+  svg.innerHTML=markup
+  const groupEls=all("#graph g"), links=all("#graph line")
+  function arrange(){
+    groupEls.forEach(el=>el.setAttribute("transform","translate("+points[el.dataset.node].join(",")+")"))
+    edges.forEach(([a,b],i)=>{
+      const [x,y]=points[a], [xx,yy]=points[b]
+      const dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy)
+      const t=1/Math.max(Math.abs(dx)/half,Math.abs(dy)/h)+2/len
+      const coords={x1:x+t*dx,y1:y+t*dy,x2:xx-t*dx,y2:yy-t*dy}
+      for(const [attr,val] of Object.entries(coords))links[i].setAttribute(attr,val)
+    })
+  }
+  arrange()
+  for(const el of groupEls){
+    drag(el,start=>{
+      const id=el.dataset.node,[x,y]=points[id]
+      return {move(e){
+        const px=clamp(x+e.clientX-start.clientX,half+1,width-half-1)
+        const py=clamp(y+e.clientY-start.clientY,h+1,height-h-1)
+        if(nodes.some(k=>k!==id && Math.abs(points[k][0]-px)<w+6 && Math.abs(points[k][1]-py)<2*h+6))return
+        points[id]=[px,py]
+        layout.set(id,points[id])
+        arrange()
+      }}
+    })
+  }
+}
+let lastWidth
+new ResizeObserver(()=>{
+  const w=get("graph").clientWidth
+  if(w!==lastWidth){lastWidth=w;timeline();draw(buildGraph())}
+}).observe(get("graph"))
+reset()
+</script>
+</body>
+</html>

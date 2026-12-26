@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="262" viewBox="0 0 840 262" role="img" aria-labelledby="title desc">
+  <title id="title">南北线只在桥上互换钥匙</title>
+  <desc id="desc">林岚原持金钥匙，陆遥原持银钥匙。两人在同一个事件互换，随后林岚持银，陆遥持金。双方各自继续。</desc>
+  <rect x="1" y="1" width="838" height="260" rx="18" fill="#fff" stroke="#d9e4df" stroke-width="2"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle">
+    <g fill="#5a7068" font-size="15"><text x="234" y="32">交换前</text><text x="420" y="32">同一个事件</text><text x="606" y="32">交换后</text></g>
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M 118 93 H 298 C 348 93 370 137 420 137 S 492 93 542 93 H 722" stroke="#247253"/>
+      <path d="M 118 181 H 298 C 348 181 370 137 420 137 S 492 181 542 181 H 722" stroke="#3765a0"/>
+    </g>
+    <g fill="#fff" stroke-width="3">
+      <g stroke="#247253"><circle cx="118" cy="93" r="7"/><circle cx="298" cy="93" r="7"/><circle cx="542" cy="93" r="7"/><circle cx="722" cy="93" r="7"/></g>
+      <g stroke="#3765a0"><circle cx="118" cy="181" r="7"/><circle cx="298" cy="181" r="7"/><circle cx="542" cy="181" r="7"/><circle cx="722" cy="181" r="7"/></g>
+    </g>
+    <g font-size="18" font-weight="bold">
+      <g fill="#1e6547"><text x="51" y="99">北线</text><text x="208" y="73">林岚持金钥匙</text><text x="632" y="73">林岚持银钥匙</text></g>
+      <g fill="#305b92"><text x="51" y="187">南线</text><text x="208" y="218">陆遥持银钥匙</text><text x="632" y="218">陆遥持金钥匙</text></g>
+    </g>
+    <g fill="#566e66" font-size="13"><text x="118" y="118">北0</text><text x="298" y="118">北1</text><text x="542" y="118">北2</text><text x="722" y="118">北3</text><text x="118" y="167">南0</text><text x="298" y="167">南1</text><text x="542" y="167">南2</text><text x="722" y="167">南3</text></g>
+    <path d="M420 122 435 137 420 152 405 137Z" stroke="#fff" stroke-width="3" fill="#95501f"/>
+    <g fill="#87461a" font-weight="bold"><text x="420" y="104" font-size="18">桥上互换</text><text x="420" y="176" font-size="14">交接点 #52</text></g>
+    <text x="420" y="245" font-size="13" fill="#5a7068">沿各自路径判断先后，南北对应节点没有额外的先后约束。</text>
+  </g>
+</svg>
