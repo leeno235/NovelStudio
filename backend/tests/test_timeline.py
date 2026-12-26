@@ -72,11 +72,11 @@ class TimelineTests(unittest.TestCase):
         restore(safety)
         self.assertEqual(timeline(1)["events"][0]["title"],"起点")
 
-    def fact(self,value,start=None,end=None):
+    def fact(self,value,start=None,end=None,*,attribute="职业"):
         from backend.app import settings as s
         from backend.app.setting_ai import ExtractionResult,ExtractedSetting
         src=s.save_setting_input(1,s.SettingInput(original_text="林岚是"+value,focus_event=start))
-        result=ExtractionResult(candidates=[ExtractedSetting(subject="林岚",attribute="职业",value=value)])
+        result=ExtractionResult(candidates=[ExtractedSetting(subject="林岚",attribute=attribute,value=value)])
         with patch.object(s,"extract_settings",return_value=result):
             candidate=s.extract_setting_input(1,src["id"])["candidates"][0]
         plan=s.review_candidate(1,candidate,start_event=start,end_event=end)
@@ -99,6 +99,8 @@ class TimelineTests(unittest.TestCase):
             self.assertEqual(len(hits),1)
             self.assertTrue(hits[0].endswith(value),hits)
         self.assertEqual(len(assist.lookup(1,"林岚",[])),4)
+        self.assertIn(f"仅此位置 #{b} 有效",assist.lookup(1,"林岚",[],focus_event=b)[0])
+        self.assertIn("全局（未提供起点）",assist.lookup(1,"林岚",[],focus_event=d)[0])
         with patch.object(assist,"check_origin"),patch.object(assist,"structured_task",return_value=assist.SearchTerms(terms=[])):
             result=assist.assist(1,assist.Request(mode="查询",text="林岚的职业和时间轴",focus_event=b),Mock())
         self.assertIn("入学",result["story"])
@@ -189,6 +191,7 @@ class TimelineTests(unittest.TestCase):
         left=f"{a}:{b}:4000"
         right=f"{a}:{c}:4000"
         self.fact("向导",left,f"{b}:{d}:8000")
+        self.assertIn(f"有效期起点 #{a} → #{b} 的 40%",assist.lookup(1,"林岚",[],focus_event=b)[0])
         for pos,visible in [(left,True),(right,False),(b,True),(c,False),(f"{b}:{d}:7999",True),
                             (f"{b}:{d}:8000",False),(f"{c}:{d}:1000",False),(d,False)]:
             self.assertEqual(bool(assist.lookup(1,"林岚",[],focus_event=pos)),visible)
@@ -217,3 +220,69 @@ class TimelineTests(unittest.TestCase):
             self.assertNotIn("到达",prompt)
             self.assertNotIn("领队",prompt)
         self.assertIn("游客",prompt)
+
+    def test_author_dialogue_and_lookup_keep_the_approved_start_not_the_focus(self):
+        from backend.app import assist, dialogue_model as model
+        a=self.add("报名")
+        b=self.add("面试",a)
+        c=self.add("签约",b)
+        d=self.add("外派",c)
+        end=self.add("离任",d)
+        self.fact("译员",c,end)
+        answer=model.Proposal(primary_task="查询",read_only=True,reply="只读")
+        for focus in (a,b,c,d,end):
+            with self.subTest(focus=focus), patch.object(model,"propose",return_value=(answer,[])) as plan:
+                body=assist.Request(provider="DeepSeek",model="test",view="author",thread_id=f"read-{focus}",
+                    turn_id=f"turn-{focus}",text="林岚的职业是什么？",focus_event=focus)
+                assist.assist(1,body,Mock(headers={}))
+                payload=plan.call_args.args[2]
+                query=assist.Request(view="author",mode="查询",text=body.text,focus_event=focus)
+                with patch.object(assist,"structured_task",return_value=assist.SearchTerms(terms=[])):
+                    result=assist.assist(1,query,Mock(headers={}))
+                self.assertIn("只覆盖查询位置",payload["时间轴"])
+                self.assertIn("当前状态已核实",payload["时间轴"])
+                self.assertIn("起点未知不影响当前判断",payload["时间轴"])
+                self.assertEqual(payload["时间轴"],result["story"])
+                hits=result["sources"]
+                if focus not in (c,d):
+                    self.assertEqual(payload["正史"],[])
+                    self.assertEqual(hits,[])
+                    continue
+                row,=payload["正史"]
+                source,=hits
+                self.assertEqual(row[-2],"译员")
+                self.assertIn(f"有效期起点 #{c}",row[-1])
+                self.assertIn(row[-1],source)
+                self.assertIn(f"已核实当前 #{focus} 有效",source)
+                self.assertNotIn(f"#{end}",row[-1])
+                self.assertNotIn("离任",str(payload))
+        self.assertIn(f"从 #{c} 起 至 #{end} 前",assist.lookup(1,"林岚",[])[0])
+
+    def test_each_visible_attribute_keeps_its_own_start_title(self):
+        from backend.app import assist, dialogue_claims
+        a=self.add("进入剧团")
+        b=self.add("首次巡演",a)
+        c=self.add("返乡",b)
+        self.fact("鼓手",a)
+        self.fact("领班",b,attribute="职务")
+        with closing(database.get_connection()) as conn:
+            visible=dialogue_claims.canonical(conn,1,c)
+        labels={r["attribute"]:r["period"] for r in visible}
+        self.assertEqual(labels,{"职业":f"有效期起点 #{a}「进入剧团」","职务":f"有效期起点 #{b}「首次巡演」"})
+        hits=assist.lookup(1,"林岚",[],focus_event=c)
+        for attr,label in labels.items():
+            hit,=[item for item in hits if f" · {attr} = " in item]
+            self.assertIn(label,hit)
+        self.assertNotIn("首次巡演",str(assist.lookup(1,"林岚",[],focus_event=a)))
+
+    def test_focused_start_inside_edge_does_not_disclose_future_endpoint(self):
+        from backend.app import assist
+        a=self.add("出港")
+        b=self.add("停泊",a)
+        self.fact("领航员",f"{a}:{b}:2500",b)
+        self.assertFalse(assist.lookup(1,"林岚",[],focus_event=f"{a}:{b}:2499"))
+        hit,=assist.lookup(1,"林岚",[],focus_event=f"{a}:{b}:6200")
+        self.assertIn(f"有效期起点 #{a} 之后的段内位置 25%",hit)
+        self.assertIn("62%",hit)
+        self.assertNotIn(f"#{b}",hit)
+        self.assertFalse(assist.lookup(1,"林岚",[],focus_event=b))

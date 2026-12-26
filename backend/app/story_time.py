@@ -49,6 +49,13 @@ def describe(pos):
     return f"#{a} → #{b} 的 {int(tick)/100:g}%"
 
 
+def observed_position(pos):
+    """A position inside an edge does not authorize its future endpoint."""
+    if isinstance(pos, int):
+        return f"#{pos}"
+    origin, _, tick = pos.split(":")
+    return f"#{origin} 之后的段内位置 {int(tick)/100:g}%"
+
 
 def create_time_tables(conn):
     conn.execute("DROP INDEX IF EXISTS active_entity_attribute")
@@ -165,9 +172,15 @@ def time_context(conn,pid,focus,storyline_id=None):
     shown=shown[:60]
     if isinstance(focus,str):
         tick=int(focus.split(":")[2])
-        lines=[f"当前在 #{origin} {events[origin]['title']} 之后，至下一事件的 {tick/100:g}%。下一事件尚未发生，当前状态以此位置有效的记录为准。"]
+        lines=[f"当前在 #{origin} {events[origin]['title']} 之后，至下一事件的 {tick/100:g}%。下一事件尚未发生。"]
     else:
-        lines=["全局规划，区分各时期" if focus is None else f"当前事件 #{focus} {events[focus]['title']}，当前状态以此节点有效的记录为准。历史证据按其标注的位置解读。"]
+        lines=["全局规划，区分各时期" if focus is None else f"当前事件 #{focus} {events[focus]['title']}"]
+    if focus is not None:
+        lines.append("时间判断仅供内部使用。当前状态已核实，正史中列出的当前设定此时都成立。"
+                     "每条设定的开始时间只看该条自己的起点，不能沿用其他属性的时间或从查询位置倒推。"
+                     "起点未知不影响当前判断，只是不能确定从什么时候开始。"
+                     "当前状态只覆盖查询位置，过去的情况要看对应时期的资料，动作时间须有动作本身的证据。"
+                     "本次未查到不能说成作者没写，也不能据此断言正文内容。")
     lines.extend(f"#{n} {events[n]['title']} {events[n]['description'][:160]}" for n in shown)
     relations=[f"#{a} 早于 #{b}" for a,b in edges if a in shown and b in shown]
     lines.extend(relations[:180])
@@ -207,10 +220,37 @@ def effective(rows, events, edges, positions):
     return chosen
 
 
+def period_label(start, end, focus, storyline_id, events=None):
+    """Render an already visible fact, without revealing a hidden boundary."""
+    if focus is None:
+        if start is None:
+            return "全局" if end is None else f"全局，至 {describe(end)} 前"
+        if start==end:
+            return f"仅 {describe(start)}"
+        return f"从 {describe(start)} 起"+(f" 至 {describe(end)} 前" if end else "")
+    if start is None:
+        return "全局（未提供起点）"
+    if start==end:
+        return f"仅此位置 {observed_position(focus)} 有效"
+    if storyline_id is not None:
+        # A grant on the current value does not grant its origin.
+        return "当前有效（未提供起点）"
+    if isinstance(start,int) and events and start in events:
+        # Bind the name to this fact, even when unrelated attributes start earlier.
+        return f"有效期起点 {describe(start)}「{events[start]['title']}」"
+    # The far endpoint of the current edge is still in the future.
+    # Earlier edges have been traversed, so keep both ends to distinguish forks.
+    same_edge=(isinstance(start,str) and isinstance(focus,str)
+               and start.rsplit(":",1)[0]==focus.rsplit(":",1)[0])
+    return f"有效期起点 {observed_position(start) if same_edge else describe(start)}"
+
+
 def time_filter(conn,pid,focus,storyline_id=None):
     rows=timed_facts(conn,pid)
+    events=None
     if focus is not None:
-        winners=effective(rows,*graph(conn,pid),{focus})[focus]
+        events,edges=graph(conn,pid)
+        winners=effective(rows,events,edges,{focus})[focus]
         if storyline_id is not None:
             from .storylines import access_at
             access = access_at(conn,pid,focus)
@@ -220,14 +260,6 @@ def time_filter(conn,pid,focus,storyline_id=None):
         rows=winners.values()
     elif storyline_id is not None:
         raise HTTPException(409,"本线查询需要明确时间位置")
-    labels={}
-    for r in rows:
-        start,end=r["start_event"],r["end_event"]
-        label="全局" if end is None or focus is not None else f"全局，至 {describe(end)} 前"
-        if start is not None:
-            label="仅此位置" if start==end else "当前区间"
-            if focus is None:
-                label=f"仅 {describe(start)}" if start==end else f"从 {describe(start)} 起"+(f" 至 {describe(end)} 前" if end else "")
-        labels[r["id"]]=label
+    labels={r["id"]:period_label(r["start_event"],r["end_event"],focus,storyline_id,events) for r in rows}
     conn.create_function("in_story_time",1,lambda n:int(n in labels))
     return labels

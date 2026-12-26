@@ -6,15 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from . import storylines
-from .story_time import effective, expand, graph, timed_facts, trace
-
-
-def observed_position(pos):
-    """A position inside an edge does not authorize its future endpoint."""
-    if isinstance(pos, int):
-        return f"#{pos}"
-    origin, _, tick = pos.split(":")
-    return f"#{origin} 之后的段内位置 {int(tick)/100:g}%"
+from .story_time import effective, expand, graph, observed_position, timed_facts, trace
 
 
 class Target(BaseModel):

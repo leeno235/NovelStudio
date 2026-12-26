@@ -16,7 +16,7 @@ from .setting_ai import structured_task
 from .settings import Section, require_project
 from .review import revision
 from .storylines import access_at, knowledge_revision
-from .story_time import Position, time_context, time_filter
+from .story_time import Position, observed_position, time_context, time_filter
 
 router = APIRouter()
 
@@ -142,7 +142,7 @@ def lookup(project_id, text, terms, overview=False, focus_event=None, scope=None
             selected.extend(group)
         note = ["仅显示部分资料，未覆盖的属性请缩小范围继续查，不能断言唯一。"] if len(selected)<len(hits) else []
         hits = selected
-        stamp = f" 已核实当前 {story_query.observed_position(focus_event)} 有效" if focus_event is not None else ""
+        stamp = f" 已核实当前 {observed_position(focus_event)} 有效" if focus_event is not None else ""
         if scope:
             return [f"[{r['section']} 命题#{r['id']} {labels[r['id']]}{stamp}] "
                     f"{r['subject']} · {r['attribute']} = {r['value'][:300]}" for r in hits] + note + proof

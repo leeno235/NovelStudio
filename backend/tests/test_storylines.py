@@ -67,6 +67,16 @@ class StorylineRegression(Isolated):
         with closing(database.get_connection()) as db:
             self.assertEqual(db.execute("SELECT target_entity_id FROM entity_relations WHERE setting_id=?",(sid,)).fetchone()[0],self.a)
 
+    def test_sharing_current_state_does_not_share_its_private_start(self):
+        self.save("灯塔","信号","常亮",self.second,visibility="shared")
+        full,=assist.lookup(1,"灯塔",[],focus_event=self.last)
+        self.assertIn(f"有效期起点 #{self.second}",full)
+        limited=self.query(self.scope(self.last,self.left))
+        self.assertIn("常亮",limited["report"])
+        self.assertNotIn(f"起点 #{self.second}",str(limited))
+        self.assertNotIn("乙的内部事件",str(limited))
+        self.assertIn("未提供起点",limited["report"])
+
     def test_explicit_scope_required_before_model_and_no_fallback(self):
         self.held()
         edge=f"{self.joint}:{self.last}:5000"
