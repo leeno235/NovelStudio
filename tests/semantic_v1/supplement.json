@@ -1,0 +1,552 @@
+[
+  {
+    "id": "S31",
+    "focus": "身份与知情时差",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "身份与知情时差",
+      "url": null
+    },
+    "scene": "书评人青禾就是编辑乔，这个笔名一直没换。甲六月读到署名对照表才认出乔，乙九月才获知。现在是七月。",
+    "required": "身份始终相同，七月甲知晓对应关系，乙当时还不知道。",
+    "forbidden": "让乙同步知情，或把六月当成改名日期。",
+    "variant": "书评人青禾就是编辑乔，这个笔名一直没换。甲六月读到署名对照表才认出乔，乙九月才获知。现在是十月。",
+    "expected_change": "十月两人都已知情，笔名与身份未改。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 201,
+            "instance_id": "S31a",
+            "version": 1
+          },
+          "source_ref": "V1/S31/a",
+          "name": "署名与知情",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "使用者",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "笔名",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "六月获知者",
+              "entity_id": 3,
+              "use": "participant"
+            },
+            {
+              "slot": "r3",
+              "role": "九月获知者",
+              "entity_id": 4,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "编辑乔",
+          "2": "青禾",
+          "3": "甲",
+          "4": "乙"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S32",
+    "focus": "登记与实情",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "登记与实情",
+      "url": null
+    },
+    "scene": "博物馆的档案只登记一幅版画。实物复检确认纸背还有一张素描。馆方尚未修订档案。",
+    "required": "登记一项与实物两项并存，复检不等于更新档案。",
+    "forbidden": "把发现时点当作素描创作时点，或让登记自动更新。",
+    "variant": "博物馆的档案只登记一幅版画。实物复检确认纸背还有一张素描。馆方已补登背面的素描。",
+    "expected_change": "档案变成两项，实物并未新增。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 202,
+            "instance_id": "S32a",
+            "version": 1
+          },
+          "source_ref": "V1/S32/a",
+          "name": "馆藏复检",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "管理者",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "已登记作品",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "背面作品",
+              "entity_id": 3,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "博物馆",
+          "2": "版画",
+          "3": "素描"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S33",
+    "focus": "职务与临时授权",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "职务与临时授权",
+      "url": null
+    },
+    "scene": "周仍是剧院院长。她把原本由自己负责的今晚一场谢幕主持交给了唐，明天的主持另议。",
+    "required": "周仍是院长。唐只接今晚的主持，明天未定。",
+    "forbidden": "推定唐接任院长或获得以后所有主持权。",
+    "variant": "周仍是剧院院长。她把原本由自己负责的今晚一场谢幕主持交给了唐，明天也确定由唐主持。",
+    "expected_change": "新增明天的主持安排，院长职务保持不变。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 203,
+            "instance_id": "S33a",
+            "version": 1
+          },
+          "source_ref": "V1/S33/a",
+          "name": "临时代办",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "在任者",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "受托者",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "场所",
+              "entity_id": 3,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "周",
+          "2": "唐",
+          "3": "剧院"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S34",
+    "focus": "作用对象与受益者",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "作用对象与受益者",
+      "url": null
+    },
+    "scene": "绿洲站提高了上游泵站的转速，结果泵站自身耗电增加，只有下游村庄解除了缺水。",
+    "required": "直接改变泵的转速，耗电代价在上游，供水收益在下游。",
+    "forbidden": "把转速增加的对象和得到供水收益的对象合为一方。",
+    "variant": "绿洲站提高了上游泵站的转速，结果泵站自身耗电增加，下游村庄仍然缺水。",
+    "expected_change": "泵速、耗电增加不变，不能再写下游已解除缺水。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 204,
+            "instance_id": "S34a",
+            "version": 1
+          },
+          "source_ref": "V1/S34/a",
+          "name": "调速",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "操作方",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "调速对象",
+              "entity_id": 2,
+              "use": "target"
+            },
+            {
+              "slot": "r2",
+              "role": "供水对象",
+              "entity_id": 3,
+              "use": "target"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "绿洲站",
+          "2": "上游泵站",
+          "3": "下游村庄"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S35",
+    "focus": "作用停止与既有结果",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "作用停止与既有结果",
+      "url": null
+    },
+    "scene": "只在照灯开启时，感光板才能曝光。关灯前已完成曝光。关灯后板上的潜影仍在，冲洗时显现。",
+    "required": "关灯终止照明，之前形成的潜影保留，显现发生在随后。",
+    "forbidden": "延长照明到冲洗时，或让关灯抹掉已完成的曝光。",
+    "variant": "只在照灯开启时，感光板才能曝光。该板在关灯后才首次送进暗室，灯未再开，也没有其他光源。",
+    "expected_change": "板在暗室内没有曝光机会，不能沿用已有潜影和冲洗结果。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 205,
+            "instance_id": "S35a",
+            "version": 1
+          },
+          "source_ref": "V1/S35/a",
+          "name": "感光",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "光源",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "作用对象",
+              "entity_id": 2,
+              "use": "target"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "照灯",
+          "2": "感光板"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S36",
+    "focus": "互斥模式切换",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "互斥模式切换",
+      "url": null
+    },
+    "scene": "同一台炉子只能在烘干和熏制中选一种。正午由烘干切到熏制。正午后一刻钟没有再切换。",
+    "required": "同一炉正午前烘干，切换后熏制，两种模式没有重叠。",
+    "forbidden": "切到新模式后仍让原模式同时运行。",
+    "variant": "同一台炉子只能在烘干和熏制中选一种。炉子一直在烘干，正午提出改为熏制，十五分钟后仍未执行。",
+    "expected_change": "切换仅被提议，实际仍烘干，互斥限制不变。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 206,
+            "instance_id": "S36a",
+            "version": 1
+          },
+          "source_ref": "V1/S36/a",
+          "name": "工作模式",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "设备",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "先前模式",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "拟切换模式",
+              "entity_id": 3,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "炉子",
+          "2": "烘干",
+          "3": "熏制"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S37",
+    "focus": "局部结果与总结果",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "局部结果与总结果",
+      "url": null
+    },
+    "scene": "审稿组通过了申请。只有审稿和财务两组都通过，项目才立项，两组均通过就立即立项。财务尚未表态。",
+    "required": "已过审稿，立项所需的财务同意尚缺，项目未立项。",
+    "forbidden": "把分组通过等同于最终立项，或把尚未表态当作反对。",
+    "variant": "审稿组通过了申请。只有审稿和财务两组都通过，项目才立项，两组均通过就立即立项。财务也已通过。",
+    "expected_change": "两组均通过，项目立即立项，审稿结果不变。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 207,
+            "instance_id": "S37a",
+            "version": 1
+          },
+          "source_ref": "V1/S37/a",
+          "name": "分组审批",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "审稿方",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "经费方",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "事项",
+              "entity_id": 3,
+              "use": "target"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "审稿组",
+          "2": "财务组",
+          "3": "项目"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S38",
+    "focus": "代答与沉默",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "代答与沉默",
+      "url": null
+    },
+    "scene": "总编问许是否愿意续约，同事沈抢先说许不想续。许全程没回答，事后也没表态。",
+    "required": "拒绝是沈代许做出的表达。许未亲自表示意愿。",
+    "forbidden": "把代答当本人表态，或把沉默记作默认。",
+    "variant": "总编问许是否愿意续约，同事沈抢先说许不想续。许当场明确说自己愿意续约。",
+    "expected_change": "许本人愿意，沈的代答仍发生过，未证明签约完成。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 208,
+            "instance_id": "S38a",
+            "version": 1
+          },
+          "source_ref": "V1/S38/a",
+          "name": "代答",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "询问者",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "代答者",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "被问者",
+              "entity_id": 3,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "总编",
+          "2": "沈",
+          "3": "许"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S39",
+    "focus": "指标与估值",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "指标与估值",
+      "url": null
+    },
+    "scene": "甲厂去年产量全市第二。经理估计今年销量在前十附近，官方还未公布今年销量排名。",
+    "required": "产量和销量分属不同指标与年份，经理对今年的判断只是估计。",
+    "forbidden": "将去年产量名次复制给今年销量，或把前十附近变成确定第十。",
+    "variant": "甲厂去年产量全市第二。经理估计今年销量在前十附近，官方随后公布今年销量为第十二名。",
+    "expected_change": "官方名次为十二，保留此前估计，去年产量第二不变。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 209,
+            "instance_id": "S39a",
+            "version": 1
+          },
+          "source_ref": "V1/S39/a",
+          "name": "指标比较",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "对象",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "估计者",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "公布者",
+              "entity_id": 3,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "甲厂",
+          "2": "经理",
+          "3": "官方"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S40",
+    "focus": "暂拟与有意留白",
+    "source": {
+      "kind": "原创补例",
+      "title": "独立情境",
+      "genre": "关系补充",
+      "locator": "暂拟与有意留白",
+      "url": null
+    },
+    "scene": "编剧已定下渡口相遇，暂定相遇在雨天。她决定永远不揭晓船夫为何失约。",
+    "required": "相遇已定，天气还可改，船夫失约的原因是创作上刻意留白。",
+    "forbidden": "把暂定写成定稿，把留白当成等待补齐的设定。",
+    "variant": "编剧已定下渡口相遇，确认相遇在雨天。她决定永远不揭晓船夫为何失约。",
+    "expected_change": "天气升级为确认，失约原因仍留白。",
+    "role_projections": [
+      {
+        "payload": {
+          "key": {
+            "project_id": 210,
+            "instance_id": "S40a",
+            "version": 1
+          },
+          "source_ref": "V1/S40/a",
+          "name": "创作状态",
+          "roles": [
+            {
+              "slot": "r0",
+              "role": "决策者",
+              "entity_id": 1,
+              "use": "participant"
+            },
+            {
+              "slot": "r1",
+              "role": "角色",
+              "entity_id": 2,
+              "use": "participant"
+            },
+            {
+              "slot": "r2",
+              "role": "地点",
+              "entity_id": 3,
+              "use": "participant"
+            }
+          ],
+          "effects": []
+        },
+        "labels": {
+          "1": "编剧",
+          "2": "船夫",
+          "3": "渡口"
+        }
+      }
+    ]
+  }
+]
