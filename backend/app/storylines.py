@@ -52,8 +52,13 @@ def create_line_tables(conn):
 
 def knowledge_revision(conn, pid):
     epoch = conn.execute("SELECT epoch FROM storage_state WHERE singleton=1").fetchone()[0]
-    return fingerprint([epoch, [tuple(r) for r in conn.execute(
-        "SELECT id,version FROM settings WHERE project_id=? AND deleted_at IS NULL ORDER BY id", (pid,))]])
+    material = [epoch, [tuple(r) for r in conn.execute(
+        "SELECT id,version FROM settings WHERE project_id=? AND deleted_at IS NULL ORDER BY id", (pid,))]]
+    rules = [tuple(r) for r in conn.execute("""SELECT instance_id,version,definition_id,definition_version
+        FROM relation_instances WHERE project_id=? ORDER BY instance_id,version""", (pid,))]
+    if rules:
+        material.append(rules)
+    return fingerprint(material)
 
 
 def catalog(conn, pid, nodes):

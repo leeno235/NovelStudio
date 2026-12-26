@@ -93,6 +93,23 @@ def extractions(sources,items):
     return batches
 
 
+def reply_sources(known, aliases, cited_rows):
+    """Resolve an exact, unique fact within the current model input only."""
+    if not cited_rows:
+        return []
+    matches={}
+    for row in known:
+        key=(aliases[row["entity_id"]],row["attribute"],row["value"])
+        matches[key]=None if key in matches else row
+    result=[]
+    for key in dict.fromkeys(map(tuple,cited_rows)):
+        row=matches.get(key)
+        if row is not None:
+            result.append(f"[{row['section']} 命题#{row['id']} v{row['version']} {row['period']}] "
+                          f"{row['subject']} · {row['attribute']} = {row['value']}")
+    return result
+
+
 def query_batches(body,source_ref,scope_ref,known):
     """Only rows returned by the server's time and permission filters are eligible."""
     pages=[]

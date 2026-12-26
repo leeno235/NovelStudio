@@ -5,7 +5,7 @@ import sqlite3
 
 from fastapi import HTTPException
 
-from . import settings, story_plan, storylines, timeline
+from . import settings, story_plan, storylines, timeline, relation_store
 from .database import get_current_time
 from .review import fingerprint
 from .story_time import covers, graph, validate_times
@@ -13,10 +13,16 @@ from .story_time import covers, graph, validate_times
 
 def selected(snapshot,ids):
     wanted=set(ids)
-    ready=[row for row in snapshot["items"] if row["status"]=="ready"]
+    ready=[row for row in snapshot["items"] if row["status"] in ("ready","review")]
     rows=[row for row in ready if row["id"] in wanted]
     if not rows or len(wanted)!=len(ids) or len(rows)!=len(ids):
         raise HTTPException(409,"选择为空、重复或已失效，请刷新任务。")
+    if "supplement_ids" in snapshot:
+        added=set(snapshot["supplement_ids"])
+        if wanted & added and wanted - added:
+            raise HTTPException(409,"补录项与此前候选须分开预览。")
+        if wanted & added and any(r["operation"] not in ("add","coexist","add_source","rule") for r in rows):
+            raise HTTPException(409,"补录不能改变已有资料。")
     groups={r["group_id"] for r in rows if r["group_id"]}
     missing={i for r in rows for i in r["depends_on"] if i not in wanted}
     if any(r["group_id"] in groups and r["status"]!="ready" for r in snapshot["items"]):
@@ -73,6 +79,8 @@ def audit(conn,pid,snapshot,row,result):
         conn.execute("INSERT INTO setting_sources VALUES(?,?,?,?,?,?)",
             (pid,sid,result["version"],input_id,key," … ".join(spans)))
     result.update(item_id=row["id"],operation=row["operation"],subject=row["subject"],value=row["value"])
+    if row.get("review_fields"):
+        result["review_fields"]=row["review_fields"]
 
 
 def directed(conn,pid,row,events,snapshot,submission):
@@ -164,10 +172,15 @@ def execute(conn,pid,snapshot,ids,submission):
             result["previous_id"]=old["id"]
         audit(conn,pid,snapshot,row,result)
         results.append(result)
+    for row in rows:
+        if row["operation"]=="rule":
+            results.append(relation_store.write(conn,pid,snapshot,row,submission))
     validate_times(conn,pid,*graph(conn,pid))
     storylines.validate_assignments(conn,pid,*graph(conn,pid))
     display=[]
     for row in rows:
+        if row["operation"]=="rule":
+            row=relation_store.review_row(row)
         if row["attribute"]=="持有人" and row["operation"] in ("add","coexist") and not row["end"]:
             stop=next((r["start"] for r in rows if r["subject"]==row["subject"] and r["giver"]==row["value"]),None)
             row=dict(row,range=(row["start"]+" 起" if row["start"] else "全局")+(" 至 "+stop+" 前" if stop else ""))

@@ -7,12 +7,13 @@ from uuid import uuid4
 import re
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from . import dialogue_claims as claims, dialogue_model as model, dialogue_write as write
-from . import timeline, dialogue_evidence, story_query
+from . import timeline, dialogue_evidence, story_query, relation_store, definition_links
 from .credentials import check_origin
 from .database import get_connection, get_current_time
+from .relations import OutcomeError
 from .review import fingerprint, reference, revision
 from .settings import require_project
 from .story_time import Position, time_context
@@ -42,10 +43,36 @@ class Context(BaseModel):
 
 class Selection(Context):
     selected_item_ids: list[str] = Field(min_length=1)
+    preserve_rule_ids: list[str] = Field(default_factory=list)
+    target_edits: list[relation_store.TargetEdit] = Field(default_factory=list)
+    definition_edits: list[definition_links.Edit] = Field(default_factory=list)
+
+    def effective_snapshot(self,snap):
+        snap=definition_links.select(snap,self.selected_item_ids,self.definition_edits)
+        snap=relation_store.retarget(snap,self.selected_item_ids,self.target_edits)
+        return relation_store.preserve(snap,self.selected_item_ids,self.preserve_rule_ids)
 
 
 class Confirmation(Selection):
     review_ref: str
+    approved_condition_ids: list[str] = Field(default_factory=list)
+    approved_triggerless_ids: list[str] = Field(default_factory=list)
+    approved_quote_ids: list[str] = Field(default_factory=list)
+    approved_interpretation_ids: list[str] = Field(default_factory=list)
+    approved_removal_ids: list[str] = Field(default_factory=list)
+
+
+class Dismiss(Context):
+    item_id: str
+
+
+def check_individual_approvals(rows,body):
+    for predicate,approved,message in (
+        (lambda r: r.get("review_fields"),body.approved_interpretation_ids,"请逐项核对归纳内容及作者原文。"),
+        (lambda r: r["operation"] in ("retract","merge"),body.approved_removal_ids,"请逐项确认要撤销或合并的原记录。"),
+    ):
+        required={r["id"] for r in rows if predicate(r)}
+        check(len(approved)==len(required) and set(approved)==required,message)
 
 
 def scope(body):
@@ -125,14 +152,18 @@ def time_clarification(text,prior,state):
             reply=f"按这次说明，生效起点引用已有事件「{titles[0]}」，不新增事件。请核对下方清单。")
 
 
-def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref):
-    rows={r["id"]:r for r in prior.get("items",[]) if r["status"] in ("ready","deferred")}
+def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref,*,review_title=False,definitions=None,blocked=None):
+    rows={r["id"]:r for r in prior.get("items",[]) if r["status"] in ("ready","deferred","review")}
     paths=prior.get("paths",[])
     questions=[q for q in proposal.questions if not re.search(
         "推演|走向|展开|假设|若指|如果|是否都由|是否即|是否持有|是否需要补充|是否需要指定",q)]
     if proposal.lines and not any(r["name"] in body.text for r in state["storylines"]) and not known:
         questions=[q for q in questions if not re.search("参与|是否指|具体时间|是否需要",q)]
     if proposal.read_only:
+        if proposal.rules:
+            questions.append("本轮为只读，未生成规则候选。需要记录时请明确提出。")
+            return list(rows.values()),paths,[*prior.get("questions",[]),
+                dict(id="q"+fingerprint(questions[-1])[:12],text=questions[-1],status="needs_answer")]
         return list(rows.values()),paths,prior.get("questions",[])
     proposal=proposal.model_copy(deep=True)
     points=claims.point_holdings(proposal,body.text,ref,state,known)
@@ -155,8 +186,7 @@ def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref):
 
     for key in proposal.withdraw:
         # Never let unsupported model output discard an unrelated candidate.
-        if key in rows and (re.search("取消|撤回|不要|不记|放弃|算了|删掉",body.text)
-                            or any(f.subject==rows[key]["subject"] for f in proposal.facts)):
+        if key in rows and re.search("取消|撤回|不要|不记|放弃|算了|删掉",body.text):
             for peer in linked(key):
                 rows.pop(peer,None)
     for key in proposal.defer:
@@ -181,7 +211,28 @@ def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref):
     except (HTTPException,ValueError) as e:
         questions.append(e.detail if isinstance(e,HTTPException) else "线路或交接规划不完整，请核对事件名称和双方归属。")
     applied={tuple(r) for r in prior.get("applied",[])}
+    for rule, quote_notes in relation_store.grouped_proposals(proposal.rules, body.text):
+        try:
+            row=relation_store.candidate(conn,pid,rule,body.text,ref,quote_notes=quote_notes,definitions=definitions,
+                                         review_title=review_title and not rows and not questions)
+            if claim_key(row) not in applied:
+                rows[row["id"]]=row
+        except ValidationError as exc:
+            cause = exc.errors(include_input=False)[0].get("ctx", {}).get("error")
+            reason = str(cause) if isinstance(cause, OutcomeError) else "请核对关系的角色和作用对象。"
+            questions.append(relation_store.rejected_rule(reason, rule.model_dump(), body.text))
+        except ValueError as exc:
+            questions.append(relation_store.rejected_rule(str(exc), rule.model_dump(), body.text))
+    # The same span attributed to multiple subjects needs an explicit check
+    # when a name occurs only outside it. Do not try to resolve pronouns here.
+    quote_subjects={}
     for fact in proposal.facts:
+        quote_subjects.setdefault((fact.evidence,fact.occurrence),set()).add(fact.subject)
+    for fact in proposal.facts:
+        if any(fact.evidence in quote or (quote in fact.evidence and fact.value in quote)
+               for quote in proposal.rule_quotes()):
+            # A second extraction of a clause must not bypass the approval step.
+            continue
         if (fact.operation in ("end","transition") and fact.value not in body.text
                 and any(f.subject==fact.subject and f.attribute==fact.attribute and f.operation=="transition"
                         and fact.value in f.previous and f.value in body.text for f in proposal.facts)):
@@ -205,17 +256,20 @@ def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref):
                         or any(fact.subject==h.item and fact.value==h.person and not fact.start for h in proposal.holdings))):
                 continue
         try:
-            row=claims.resolve(conn,pid,fact,originals,known,state,paths)
+            row=claims.resolve(conn,pid,fact,originals,known,state,paths,
+                               shared_quote=len(quote_subjects[fact.evidence,fact.occurrence])>1)
             signature=claim_key(row)
             for key,old in list(rows.items()):
-                if (old.get("section")==row["section"] and old["subject"]==row["subject"]
+                if (old["operation"]!="rule" and old.get("section")==row["section"] and old["subject"]==row["subject"]
                         and old["value"].split("（")[0]==row["value"].split("（")[0]
                         and old["id"]!=row["id"] and not old["node"] and not row.get("separate")
                         and (old["attribute"]==row["attribute"] or row.get("qualifier"))
                         and (old.get("identity") or "")==(row.get("identity") or "")
                         and key in {r["id"] for r in prior.get("items",[])}):
                     del rows[key]
-            if (signature in applied or signature[:5] in applied) and not fact.separate:
+            new_source=(body.mode=="补录" and row["operation"]=="add_source"
+                        and row["source_refs"][0]["source_ref"]==ref)
+            if (signature in applied or signature[:5] in applied) and not fact.separate and not new_source:
                 continue
             for key,old in list(rows.items()):
                 if (not fact.separate and claim_key(old)==signature and not old["giver"] and not old["node"]):
@@ -223,10 +277,15 @@ def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref):
                         del rows[key]
                     else:
                         row=old
-                        row["status"]="ready"
+                        row["status"]="review" if row.get("review_fields") else "ready"
             rows[row["id"]]=row
         except (ValueError,HTTPException) as e:
-            questions.append(e.detail if isinstance(e,HTTPException) else str(e))
+            reason=e.detail if isinstance(e,HTTPException) else str(e)
+            questions.append(reason)
+            if blocked is not None:
+                quoted=any(s.count(fact.evidence)>=fact.occurrence for s in originals.values())
+                blocked.append(dict(subject=fact.subject,attribute=fact.attribute,value=fact.value,
+                                    reason=reason,verified_quote=fact.evidence if quoted else None))
     items=list(rows.values())
     # A short reply can explicitly bind an existing unit without restating its subject.
     # Never authorize a change from a model guess about which unit was meant.
@@ -261,8 +320,44 @@ def compile_items(conn,pid,body,prior,proposal,state,known,originals,ref):
 
 
 def claim_key(row):
+    if row["operation"]=="rule":
+        return ("rule",fingerprint(row["rule"]))
     return (row["section"],row["subject"],row["attribute"],row["value"],row.get("identity",""),
             row["start"],row["end"],row["visibility"])
+
+
+def supplement(conn,pid,body,prior,proposal,state,known,originals,ref,definitions,blocked,notices):
+    # Compile independently. Never let a suggested withdrawal, inferred transition
+    # or reclassification rewrite a previous pending row in this mode.
+    allowed={"add","coexist","add_source"}
+    facts=[f for f in proposal.facts if f.operation in allowed and f.attribute not in ("持有人","所属故事线")]
+    skipped=len(facts)!=len(proposal.facts) or any((proposal.lines,proposal.transfers,proposal.holdings,
+                                                  proposal.withdraw,proposal.defer))
+    fresh=proposal.model_copy(update=dict(facts=facts,withdraw=[],defer=[],lines=[],transfers=[],holdings=[]))
+    rows,_,questions=compile_items(conn,pid,body,{"applied":prior.get("applied",[])},fresh,state,known,
+                                    originals,ref,definitions=definitions,blocked=blocked)
+    previous=prior.get("items",[])
+    seen={claim_key(r) for r in previous}
+    prior_ids={r["id"] for r in previous}
+    additions=[]
+    for row in rows:
+        if (row["operation"] not in allowed|{"rule"} or row["node"] or row.get("giver")
+                or row["attribute"] in ("持有人","所属故事线")):
+            skipped=True
+            continue
+        if row["operation"]=="add_source" and row["source_refs"][0]["source_ref"]!=ref:
+            notices.append("追加出处需本次消息中的原文，未重复追加旧引文。")
+            continue
+        if row["id"] in prior_ids or claim_key(row) in seen:
+            continue
+        additions.append(row)
+    if skipped:
+        notices.append("补录仅可新增、并存或追加出处。涉及撤销、替换、移交或改线的操作未执行。")
+    if not additions:
+        notices.append("本次没有可补录的新项，原有候选和正式资料未变。")
+    questions=list({q["id"]:q for q in [*prior.get("questions",[]),*questions]}.values())
+    blocked.extend(r for r in prior.get("blocked_facts",[]) if r not in blocked)
+    return previous+additions,prior.get("paths",[]),questions,[r["id"] for r in additions]
 
 
 def respond(pid,body,http):
@@ -283,6 +378,9 @@ def respond(pid,body,http):
         state=timeline.read(conn,pid)
         story=time_context(conn,pid,body.focus_event)
         known=claims.canonical(conn,pid,body.focus_event)
+        stored_rules=relation_store.read(conn,pid) if body.focus_event is None else []
+        rules=relation_store.for_model(conn,pid,known,stored_rules=stored_rules) if stored_rules else []
+        definitions=definition_links.catalog(stored_rules)
         query_focus=story_query.Read.resolve(body.text)
         history=story_query.recall(conn,pid,body.focus_event,None,query_focus) if query_focus.past else []
     tid=body.task_id or uuid4().hex
@@ -298,34 +396,63 @@ def respond(pid,body,http):
         "时间轴":story,"相关作者原文":prior.get("originals",{}),"上轮追问":prior.get("questions",[]),
         "待定":[[r["id"],r["subject"],r["attribute"],r["value"],r["range"],r["status"]]
                for r in prior.get("items",[])],"已采纳":prior.get("applied",[]),"本次作者原文":body.text}
+    if rules:
+        payload["作者确认的关系规则"]=rules
     if history:
         payload["回查依据（与当前状态分列）"]=history
     proposal,notices=model.propose(body,http,payload)
-    raw=proposal.model_dump()
-    proposal=time_clarification(body.text,prior,state) or proposal
+    raw=proposal.original()
+    review_title=(not prior and len(proposal.rules)==1 and not proposal._rejected_rules
+                  and not any((proposal.facts,proposal.lines,proposal.transfers,proposal.holdings,
+                               proposal.relations,proposal.withdraw,proposal.defer,proposal.questions)))
+    if rules and proposal.rules:
+        # An echoed background quotation is not fresh evidence from this turn.
+        approved_quotes={r["原文"] for r in rules}
+        proposal=proposal.model_copy(update={"rules":[r for r in proposal.rules
+            if r.definition_ref or r.evidence in body.text or r.evidence not in approved_quotes]})
+    if body.mode!="补录" and not proposal.has_rule_proposals:
+        proposal=time_clarification(body.text,prior,state) or proposal
+    blocked=[]
+    new_ids=None
     with closing(get_connection()) as conn:
         conn.execute("BEGIN")
         require_current(conn,pid,stamp)
-        rows,paths,questions=compile_items(conn,pid,body,prior,proposal,state,known,originals,ref)
+        if body.mode=="补录" and not proposal.read_only:
+            rows,paths,questions,new_ids=supplement(conn,pid,body,prior,proposal,state,known,originals,
+                                                       ref,definitions,blocked,notices)
+        else:
+            rows,paths,questions=compile_items(conn,pid,body,prior,proposal,state,known,originals,ref,
+                                              review_title=review_title,definitions=definitions,blocked=blocked)
         warnings=claims.compare_claims(conn,pid,rows,known,state)
+    cited_rows=proposal.cited_rows
     if not proposal.read_only and (warnings or body.mode=="审查" or "审查" in proposal.primary_task
                                    or paths and known and "影响" in body.text):
         try:
             report=model.assess(body,http,{**payload,"初步解释":proposal.reply,"程序比对":warnings,
                 "待答问题":questions,"拟追加路径":paths,"候选前提":[[r["subject"],r["attribute"],r["value"],r["range"]]
-                                              for r in rows if r["status"]=="ready"]})
+                                              for r in rows if r["status"] in ("ready","review")]})
             proposal.reply=report.reply
+            cited_rows=report.cited_rows
         except HTTPException:
             notices.append("语义复核尚未完成，已保留可独立核对的候选。")
     if model.local(body) and (body.mode=="审查" or "审查" in proposal.primary_task):
         notices.append("本地仅提供初步分析，尚未执行完整线上逻辑审查。")
     if proposal.read_only:
         originals=prior.get("originals",{})
-    if any("属于哪位" in q["text"] or "同名人物" in q["text"] for q in questions):
-        proposal.reply="同名档案已分开保留。归属未定的物品暂不列入，其他明确事项可独立采纳。"
+        # Report the actual decision, not a conflicting claim of success in the model reply.
+        if (proposal.facts or proposal.has_rule_proposals or proposal.lines or proposal.relations
+                or proposal.holdings or proposal.transfers or proposal.withdraw or proposal.defer):
+            proposal.reply=("我没能确定这次是否要改设定，先按只读处理。未生成新候选，也没有改动作品。"
+                            + ("原有候选还在。" if rows else "")
+                            + "如果想记下来，请再发一次原文，告诉我要记哪部分。")
+            cited_rows=[]
+    if not proposal.read_only and not rows and questions and proposal.has_rule_proposals:
+        proposal.reply="这条规则还有些地方需要你确认，暂时没写进作品。具体问题列在下面。"
+    if not proposal.read_only and any("属于哪位" in q["text"] or "同名人物" in q["text"] for q in questions):
+        proposal.reply="同名的人物已分开列出。还不确定物品归谁，先放一放。其他明确的内容可以先确认。"
     if not proposal.read_only and not rows and questions and any("无法唯一定位" in q["text"] for q in questions):
-        proposal.reply="生效位置还未确定，暂不生成这条设定，也没有新建事件。"
-    if paths and not proposal.read_only:
+        proposal.reply="我还不确定这条设定从哪件事开始生效，所以先没加这条设定，也没新建事件。"
+    if paths and not proposal.read_only and body.mode!="补录":
         if not known and proposal.primary_task=="编排" and body.mode!="审查" and not warnings and not re.search(
                 "推演|影响|分析|是否|建议|创作|怎么",body.text):
             proposal.reply="拟按原文建立"+"、".join(p["name"] for p in paths)+"。请核对下方路径、归属和设定，确认前不会写入。"
@@ -337,15 +464,24 @@ def respond(pid,body,http):
     if proposal.read_only and prior:
         proposal.questions=[]
     snapshot=dict(task="混合",task_id=tid,thread_id=body.thread_id,revision=rev,**stamp,
+        blocked_facts=prior.get("blocked_facts",[]) if proposal.read_only else blocked,
         primary_task=proposal.primary_task,reply=proposal.reply,questions=questions,warnings=warnings,
         items=rows,paths=paths,notices=notices,status="active" if rows or questions else "completed",
-        sources=history,originals=originals,text=next(iter(originals.values()),body.text),
+        sources=dialogue_evidence.reply_sources(known,aliases,cited_rows)+history,
+        originals=originals,text=next(iter(originals.values()),body.text),
         applied=prior.get("applied",[]),receipts=prior.get("receipts",[]),read_only=proposal.read_only,
-        trace=dict(extraction=dialogue_evidence.extractions(originals,rows),query=query),
+        trace=dict(extraction=dialogue_evidence.extractions(originals,rows),query=query,
+                   literal_review=proposal._literal_review),
         model_input=payload,raw=raw,reply_to=body.reply_to,
         unresolved_facts=(prior.get("unresolved_facts",prior.get("raw",{}).get("facts",[]))
                           if proposal.read_only else proposal.model_dump()["facts"]) if questions else [],
         execution_model="本地 Qwen" if model.local(body) else body.provider+" · "+body.model)
+    if new_ids is not None:
+        snapshot["supplement_ids"]=new_ids
+        if prior.get("questions"):
+            snapshot["unresolved_facts"]=prior.get("unresolved_facts",[])+snapshot["unresolved_facts"]
+    elif proposal.read_only and "supplement_ids" in prior:
+        snapshot["supplement_ids"]=prior["supplement_ids"]
     with closing(get_connection()) as conn,conn:
         conn.execute("BEGIN IMMEDIATE")
         require_project(conn,pid)
@@ -382,7 +518,7 @@ def review(project_id:int,task_id:str,body:Selection,http:Request):
         conn.execute("BEGIN")
         snap=latest(conn,project_id,task_id,body)
         require_current(conn,project_id,snap)
-        preview=write.rehearse(conn,project_id,snap,body.selected_item_ids)
+        preview=write.rehearse(conn,project_id,body.effective_snapshot(snap),body.selected_item_ids)
         return dict(preview,review_ref=sign(conn,project_id,snap,preview),revision=snap["revision"])
 
 
@@ -390,7 +526,24 @@ def review(project_id:int,task_id:str,body:Selection,http:Request):
 def submit(project_id:int,task_id:str,submission_id:str,body:Confirmation,http:Request):
     check_origin(http)
     pid=project_id
-    digest=fingerprint([task_id,body.model_dump()])
+    # Keep pre-upgrade receipts replayable when the new list is empty.
+    request=body.model_dump()
+    for key in ("approved_interpretation_ids","approved_removal_ids"):
+        if not request[key]:
+            request.pop(key)
+    if not body.approved_condition_ids:
+        request.pop("approved_condition_ids")
+    if not body.approved_triggerless_ids:
+        request.pop("approved_triggerless_ids")
+    if not body.preserve_rule_ids:
+        request.pop("preserve_rule_ids")
+    if not body.target_edits:
+        request.pop("target_edits")
+    if not body.definition_edits:
+        request.pop("definition_edits")
+    if not body.approved_quote_ids:
+        request.pop("approved_quote_ids")
+    digest=fingerprint([task_id,request])
     check(0<len(submission_id)<=100)
     with closing(get_connection()) as conn:
         def existing():
@@ -407,9 +560,15 @@ def submit(project_id:int,task_id:str,submission_id:str,body:Confirmation,http:R
                 return json.loads(stored["receipt"])
             snap=latest(conn,pid,task_id,body)
             require_current(conn,pid,snap)
+            effective=body.effective_snapshot(snap)
+            chosen=write.selected(effective,body.selected_item_ids)
+            check_individual_approvals(chosen,body)
+            relation_store.check_approvals(chosen,
+                                           body.approved_condition_ids, body.approved_triggerless_ids,
+                                           body.approved_quote_ids)
             if not stored:
                 # Check the exact selection on a copy before persisting any authority.
-                preview=write.rehearse(conn,pid,snap,body.selected_item_ids)
+                preview=write.rehearse(conn,pid,effective,body.selected_item_ids)
                 check(body.review_ref==sign(conn,pid,snap,preview))
                 authorization=dump(dict(**body.model_dump(),preview=preview,
                     epoch=conn.execute("SELECT epoch FROM storage_state WHERE singleton=1").fetchone()[0]))
@@ -432,7 +591,7 @@ def submit(project_id:int,task_id:str,submission_id:str,body:Confirmation,http:R
                 authorized=json.loads(saved["authorization"])
                 epoch=conn.execute("SELECT epoch FROM storage_state WHERE singleton=1").fetchone()[0]
                 check(authorized.get("epoch")==epoch,"工作库已恢复，请重新预览并确认。")
-                preview,results=write.execute(conn,pid,snap,body.selected_item_ids,submission_id)
+                preview,results=write.execute(conn,pid,body.effective_snapshot(snap),body.selected_item_ids,submission_id)
                 check(fingerprint(authorized["preview"])==fingerprint(preview))
                 snap["applied"].extend(claim_key(r) for r in preview["items"])
                 snap["items"]=[r for r in snap["items"] if r["id"] not in body.selected_item_ids]
@@ -453,6 +612,26 @@ def submit(project_id:int,task_id:str,submission_id:str,body:Confirmation,http:R
                 return receipt
         except sqlite3.Error as exc:
             raise HTTPException(503,"整笔变更已回滚，请用相同编号重试。") from exc
+
+
+@router.post("/dismiss")
+def dismiss(project_id:int,task_id:str,body:Dismiss,http:Request):
+    check_origin(http)
+    with closing(get_connection()) as conn,conn:
+        conn.execute("BEGIN IMMEDIATE")
+        snap=latest(conn,project_id,task_id,body)
+        require_current(conn,project_id,snap)
+        row=next((r for r in snap["items"] if r["id"]==body.item_id),None)
+        check(row and row.get("review_fields") and not row["group_id"]
+              and not any(body.item_id in r["depends_on"] for r in snap["items"]),
+              "只能放弃独立的待核对解释。")
+        snap["items"].remove(row)
+        snap["warnings"]=[w for w in snap["warnings"] if body.item_id not in w["item_ids"]]
+        snap["revision"]+=1
+        if not snap["items"] and not snap["questions"]:
+            snap["status"]="completed"
+        persist(conn,project_id,snap)
+        return public(snap)
 
 
 @router.post("/cancel")

@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from backend.app import assist
+from backend.app import assist, chat as transport, dialogue_model as dm
 from backend.app.chat import Chat
 
 
@@ -22,6 +22,41 @@ class ModelRoles(unittest.TestCase):
             replacement = patch.object(assist, name, value)
             setattr(self, name, replacement.start())
             self.addCleanup(replacement.stop)
+
+    def test_writer_voice_does_not_rewrite_internal_plans_or_quoted_text(self):
+        question="照原文抄写这句带编号的台词。"
+        request=Chat(provider="DeepSeek",model="test",messages=[dict(role="user",content=question)])
+        with patch.object(transport,"read_key",return_value="unused"), patch.object(transport,"HTTPSConnection") as http:
+            client=http.return_value
+            response=client.getresponse.return_value
+            response.status=200
+            response.read.return_value=json.dumps({"choices":[{"message":{"content":"编号 #15，出列。"}}]}).encode()
+            answer=transport.author_chat(request,self.http)
+            self.assertEqual(answer["content"],"编号 #15，出列。")
+            system,user=json.loads(client.request.call_args.args[2])["messages"]
+            self.assertEqual(system,{"role":"system","content":transport.AUTHOR_VOICE})
+            self.assertEqual(user["content"],question)
+            transport.chat(request,self.http)
+            self.assertEqual(json.loads(client.request.call_args.args[2])["messages"],[user])
+        self.assertIn(transport.AUTHOR_VOICE,dm.INSTRUCTIONS)
+        self.assertIn("cited_rows",dm.INSTRUCTIONS)
+
+    def test_planner_sends_fixed_rules_separately_from_the_writers_material(self):
+        body=assist.Request(provider="DeepSeek",model="test",text="复核编号的来源。")
+        data={"本次作者原文":body.text,"正史":[["档案8","人物","杜衡","专长","航海","全局"]]}
+        with patch.object(dm,"chat",return_value={"content":'{"primary_task":"查询","reply":"已核对。"}'}) as send:
+            dm.invoke(body,self.http,dm.Proposal,dm.INSTRUCTIONS,data)
+            dm.assess(body,self.http,data)
+        self.assertEqual(send.call_count,2)
+        for sent in send.call_args_list:
+            rules=sent.kwargs["system"]
+            self.assertIn(transport.AUTHOR_VOICE,rules)
+            self.assertIn("命题编号",rules)
+            self.assertNotIn(body.text,rules)
+            self.assertNotIn("杜衡",rules)
+            user,=sent.args[0].messages
+            self.assertEqual(user.role,"user")
+            self.assertEqual(json.loads(user.content),data)
 
     def test_review_uses_cloud_and_two_local_followups(self):
         plan = {"task":"审查","section":"人物","terms":["林岚"],"focus":"核对时间和动机"}
@@ -40,6 +75,8 @@ class ModelRoles(unittest.TestCase):
         self.assertTrue(all(call.args[0] is assist.SearchTerms for call in self.structured_task.call_args_list))
         self.assertTrue(all(call.args[0]==8 for call in self.lookup.call_args_list))
         final = self.chat.call_args.args[0].messages[0].content
+        self.assertIn(transport.AUTHOR_VOICE,final)
+        self.assertNotIn("摘句、命题编号",final)
         for term in ["字面值不同","医院资料","档案室资料"]:
             self.assertIn(term,final)
 

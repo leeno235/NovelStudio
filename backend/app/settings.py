@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .database import get_connection, get_current_time
 from .setting_ai import extract_settings
 from .grounding import extraction_parts, normalize
+from .relations import Binding, InstanceKey, Relation
 from .storylines import (annotate_settings, knowledge_revision, protect_transfer, save_grants,
                          validate_assignments, validate_selection)
 from .review import fingerprint, reference, revision
@@ -353,6 +354,26 @@ def extract_setting_input(project_id: int, input_id: int, hints: ExtractionHints
         return show_input(conn,source)
 
 
+def _holding_relation(item: dict) -> Relation | None:
+    """Project one confirmed link for the author, never infer an identity from text."""
+    if item["attribute"] != "持有人" or item["holder_id"] is None:
+        return None
+    # A handover can end this state and increment its version without
+    # changing the original input. Keep that source, not the recipient's.
+    refs = {s["source_ref"] for s in item["sources"] if s["input_id"] == item["input_id"]}
+    if len(refs) != 1:
+        return None
+    return Relation(
+        key=InstanceKey(project_id=item["project_id"], instance_id=f"setting:{item['id']}",
+                        version=item["version"]),
+        name="持有", source_ref=next(iter(refs)),
+        roles=(
+            Binding(slot="holder", role="持有人", entity_id=item["holder_id"]),
+            Binding(slot="item", role="物件", entity_id=item["entity_id"], use="target"),
+        ),
+    )
+
+
 @router.get("/settings")
 def list_settings(
     project_id: int,
@@ -394,6 +415,9 @@ def list_settings(
             item["sources"]=[dict(r) for r in conn.execute(
                 "SELECT * FROM setting_sources WHERE project_id=? AND setting_id=? ORDER BY version,input_id",
                 (project_id,item["id"]))]
+            relation = _holding_relation(item)
+            if relation is not None:
+                item["relation"] = relation.model_dump(mode="json")
         return items
 
 
@@ -687,20 +711,51 @@ def confirm_setting_changes(project_id: int, submission_id: SubmissionId, reques
     return {"id": submission_id, "applied_at": applied_at}
 
 
+DeleteScope = Literal["value","attribute"]
+
+
+def removal_plan(conn,pid,sid,version,scope):
+    require_project(conn,pid)
+    target=conn.execute("""SELECT entity_id,attribute FROM settings
+        WHERE project_id=? AND id=? AND version=? AND deleted_at IS NULL""",(pid,sid,version)).fetchone()
+    if not target or scope not in ("value","attribute"):
+        raise HTTPException(409,"资料或删除范围已变化，请重新核对。")
+    rows=conn.execute("""SELECT id,subject,attribute,value,version,input_id FROM settings
+        WHERE project_id=? AND entity_id=? AND attribute=? COLLATE NOCASE AND deleted_at IS NULL
+        AND (?='attribute' OR id=?) ORDER BY id""",(pid,target["entity_id"],target["attribute"],scope,sid))
+    periods=time_filter(conn,pid,None)
+    items=[]
+    for row in rows:
+        protect_transfer(conn,pid,row["id"])
+        items.append(dict(row,period=periods[row["id"]]))
+    plan=dict(scope=scope,entity_id=target["entity_id"],items=items,
+              knowledge_revision=knowledge_revision(conn,pid),timeline_revision=revision(conn,pid))
+    return dict(plan,review_ref=reference(conn,"remove-setting",[pid,sid,version,plan]))
+
+
+@router.get("/settings/{setting_id}/deletion-preview")
+def deletion_preview(project_id:int,setting_id:int,expected_version:int,scope:DeleteScope="value"):
+    with closing(get_connection()) as conn:
+        conn.execute("BEGIN")
+        return removal_plan(conn,project_id,setting_id,expected_version,scope)
+
+
 @router.delete("/settings/{setting_id}")
-def delete_setting(project_id: int, setting_id: int, expected_version: int):
+def delete_setting(project_id:int,setting_id:int,expected_version:int,scope:DeleteScope="value",
+                   review_ref:str="",confirmed:bool=False):
     with closing(get_connection()) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
-        require_project(conn, project_id)
-        protect_transfer(conn,project_id,setting_id)
-        changed = conn.execute(
-            """UPDATE settings SET deleted_at = ?
-               WHERE project_id = ? AND id = ? AND version = ? AND deleted_at IS NULL""",
-            (get_current_time(), project_id, setting_id, expected_version),
-        )
-        if changed.rowcount != 1:
-            raise HTTPException(409, "该属性已变更或删除，请刷新后重新核对")
-        return {"deleted": True}
+        plan=removal_plan(conn,project_id,setting_id,expected_version,scope)
+        if not confirmed or review_ref!=plan["review_ref"]:
+            raise HTTPException(409,"请重新预览并单独确认本次删除范围。")
+        now=get_current_time()
+        for item in plan["items"]:
+            record_history(conn,project_id,item["id"])
+            conn.execute("""UPDATE settings SET deleted_at=?,version=version+1
+                WHERE project_id=? AND id=?""",(now,project_id,item["id"]))
+        validate_times(conn,project_id,*graph(conn,project_id))
+        validate_assignments(conn,project_id,*graph(conn,project_id))
+        return {"deleted":True,"count":len(plan["items"])}
 
 
 class MoveTime(Scope):

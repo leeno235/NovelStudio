@@ -54,6 +54,62 @@ class Dialogue(Isolated):
         self.apply(snap)
         return [r["id"] for r in timeline.timeline(1)["events"]][1:]
 
+    def test_author_answer_keeps_only_cited_visible_rows_out_of_the_prose(self):
+        self.setup_book()
+        def reply(body,http,payload):
+            alias,_,_,field,value,_=next(row for row in payload["正史"] if row[3]=="爱好")
+            ref=[alias,field,value]
+            return dm.Proposal(primary_task="查询",read_only=True,reply="林岚喜欢游泳。",
+                               cited_rows=[ref,ref,["档案0",field,value],[alias,"职业",value],
+                                           [alias,field,"医师"],[alias,{},value],1,True,"1",{}]),[]
+        self.plan.side_effect=reply
+        req=assist.Request(**self.ctx,text="林岚平时喜欢做什么？",turn_id="citation")
+        result=assist.assist(1,req,self.http)
+        self.assertEqual(result["reply"],"林岚喜欢游泳。")
+        source,=result["sources"]
+        self.assertIn("命题#",source)
+        self.assertIn("林岚 · 爱好 = 游泳",source)
+        self.assertNotIn("医师",source)
+        self.assertNotIn("model_input",result)
+        self.assertEqual(result["sources"],assist.assist(1,req,self.http)["sources"])
+
+    def test_citations_never_guess_between_versions_or_same_named_subjects(self):
+        from backend.app.dialogue_evidence import reply_sources
+        row=dict(id=42,section="人物",entity_id=3,subject="杜衡",attribute="专长",
+                 value="航海",version=1,period="全局")
+        other=dict(row,id=43,entity_id=9)
+        aliases={3:"档案甲",9:"档案乙"}
+        refs=[["档案甲","专长","航海"]]
+        source,=reply_sources([other,row],aliases,refs)
+        self.assertIn("命题#42 ",source)
+        self.assertEqual(reply_sources([other],aliases,refs),[])
+        self.assertEqual(reply_sources([row,dict(row,id=44,period="当前")],aliases,refs),[])
+        self.assertEqual(dm.Assessment(reply="答复",cited_rows="格式错误").cited_rows,[])
+
+    def test_read_only_proposals_explain_conflict_without_creating_candidates(self):
+        self.plan.return_value=dm.Proposal(primary_task="录入",reply="已经列出可采纳清单",
+            read_only=True,facts=[fact("职业","校对员")]),[]
+        req=assist.Request(**self.ctx,text="请将林岚的职业校对员列为候选",turn_id="conflict")
+        snap=assist.assist(1,req,self.http)
+        self.assertTrue(snap["read_only"])
+        self.assertEqual((snap["items"],snap["receipts"]),([],[]))
+        self.assertIn("只读",snap["reply"])
+        self.assertNotIn("已经列出",snap["reply"])
+        self.assertIn("未生成",snap["reply"])
+        self.assertEqual(assist.assist(1,req,self.http),snap)
+        self.assertFalse(settings.list_settings(1))
+
+    def test_discussion_and_existing_candidates_survive_read_only_conflicts(self):
+        ordinary=self.send("只讨论设定",read_only=True)
+        self.assertEqual((ordinary["reply"],ordinary["notices"]),("答复",[]))
+        prior=self.send("林岚爱好绘画，另有一封信",facts=[fact("爱好","绘画")],questions=["信属于哪位？"])
+        snap=self.send("讨论林岚是否改行当向导",prior,read_only=True,facts=[fact("职业","向导")])
+        self.assertEqual(snap["items"],prior["items"])
+        self.assertEqual(snap["questions"],prior["questions"])
+        self.assertTrue(snap["questions"])
+        self.assertIn("原有候选",snap["reply"])
+        self.assertFalse(settings.list_settings(1))
+
     def test_partial_resume_and_time(self):
         a,b,c,d=self.setup_book()
         snap=self.send("从开课起，林岚当老师。另补两项全局爱好，林岚喜欢下棋和爬山。"+"略"*2200,questions=["兼职还是转职？"],

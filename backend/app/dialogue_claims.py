@@ -50,6 +50,8 @@ def point_holdings(proposal,text,source_ref,state,known):
     titles=[e["title"] for e in state["events"]]+[e for path in proposal.lines for e in path.events]
     result=[]
     for clause in re.split("[，。；！？,;]",text):
+        if any(clause in quote for quote in proposal.rule_quotes()):
+            continue
         matches=[title for title in titles if clause.startswith(title+"时")]
         if len(matches)!=1 or text.count(clause)!=1:
             continue
@@ -109,7 +111,7 @@ def structure(proposal,text,source_ref,state):
             choices=[e for e in set.intersection(*paths) if e in later.split("，",1)[0]]
             if len(choices)==1:
                 relation.until=choices[0]
-    entries=story_plan.plan_entries(text,draft,state)
+    entries=story_plan.plan_entries(proposal.statement_source(text),draft,state)
     paths=[p.model_dump() for p in draft.lines]
     refs=[dict(source_ref=source_ref,text=text,occurrence=1)]
     rows=[]
@@ -221,7 +223,7 @@ def previous_line(conn,pid,rows,person,event):
     return next(iter(eligible),None)
 
 
-def resolve(conn,pid,f,sources,known,state,paths):
+def resolve(conn,pid,f,sources,known,state,paths,*,shared_quote=False):
     refs=[]
     def cite(word,occurrence=1):
         ref=locate(sources,word,occurrence)
@@ -279,13 +281,27 @@ def resolve(conn,pid,f,sources,known,state,paths):
             and not re.search(r"兼|同时|依然|仍|还在|两个都|并存|保留|转职|改行|弃|不再|改为|从此|代班",list(sources.values())[-1])):
         old="、".join(r["value"] for r in known if r["subject"]==f.subject and r["attr"]=="职业")
         raise ValueError(f"{f.subject}原职业是{old}。{f.value}是兼任、转职，还是另一层身份？")
-    for word in (f.subject,f.value,f.qualifier,f.identity):
-        if word and word not in f.evidence:
-            cite(word)
-    if f.value not in f.evidence and len(sources)==1:
-        raise ValueError(f"请补充「{f.value}」所在的原句。")
-    source=sources[refs[0]["source_ref"]]
-    span=source.split(f.evidence,f.occurrence)
+    # The quote is immutable. A proposed title or gloss is an interpretation,
+    # never a fabricated source span. All other guards still run below.
+    review_fields=[]
+    can_review=(f.operation in ("add","coexist") and not f.previous and not f.identity
+                and f.attribute not in ("持有人","所属故事线","结构起点"))
+    for label,word in (("主体",f.subject),("取值",f.value),("限定",f.qualifier),("身份",f.identity)):
+        if not word or word in f.evidence:
+            continue
+        found=any(word in text for text in sources.values())
+        if can_review and (label=="取值" or label=="主体" and f.section=="剧情" and not found):
+            if found and len(sources)>1:
+                cite(word)
+            review_fields.append(label)
+            continue
+        if label=="取值" and len(sources)==1:
+            raise ValueError(f"请提供包含「{word}」的连续原文。")
+        cite(word)
+        if can_review and label=="主体" and shared_quote:
+            review_fields.append("主体指代")
+    cited_source=sources[refs[0]["source_ref"]]
+    span=cited_source.split(f.evidence,f.occurrence)
     preceding=f.evidence.join(span[:f.occurrence])
     clause=re.split("[，,。；！？]",preceding)[-1]+f.evidence
     if re.search(r"^(?:假如|假设|如果|要是|倘若)",clause.strip()):
@@ -314,6 +330,14 @@ def resolve(conn,pid,f,sources,known,state,paths):
     # original sentence. Only inherit an unambiguous, quoted event title.
     sentences=[s for source in sources.values() for s in re.split("[。！？；;\\n]",source)
                if f.subject in s and f.value in s]
+    if review_fields:
+        # A title or gloss need not occur in the sentence. Do not let that
+        # hide a time restriction on the cited occurrence.
+        boundary=r"[。！？；;\n]"
+        surrounding=(re.split(boundary,preceding)[-1]+f.evidence+
+                     re.split(boundary,span[-1],maxsplit=1)[0])
+        if surrounding not in sentences:
+            sentences.append(surrounding)
     titles=[e["title"] for e in state["events"]]+[t for p in paths for t in p["events"]]
     if len(sources)>1 and not f.start and not f.end and not re.search("全局|一直|从未",f.evidence):
         hints={t for t in titles for sentence in sentences
@@ -392,6 +416,8 @@ def resolve(conn,pid,f,sources,known,state,paths):
                  if r["visibility"]=="pending" and not r["holder_id"]]
     if op in ("add","coexist") and len(matches)==1 and not f.separate:
         op="add_source"
+    if review_fields and op not in ("add","coexist"):
+        raise ValueError("归纳内容不能直接改动已有命题或追加出处，请提供能核对的原文。")
     targets=[]
     line_id=None
     if op in DIRECTED:
@@ -403,6 +429,8 @@ def resolve(conn,pid,f,sources,known,state,paths):
         if (op=="merge" and (len(targets)<2 or len(targets)!=len(set(f.previous)))) or (
                 op!="merge" and len(targets)!=1):
             raise ValueError(f"请明确「{f.subject} · {attr}」涉及哪条旧记录。")
+        if op=="retract" and targets[0]["value"]!=value:
+            raise ValueError(f"请核对「{f.subject} · {attr}」要撤销的原值。")
         if attr=="持有人" and op=="end":
             line_id=storylines.check_holding_end(conn,pid,targets[0]["id"],a)
         elif attr=="持有人" and op!="add_source":
@@ -425,6 +453,13 @@ def resolve(conn,pid,f,sources,known,state,paths):
     row=item(entry,refs,operation=op,identity=f.identity,qualifier=f.qualifier,
                 previous=f.previous,before=targets,target_ref=[(r["id"],r["version"]) for r in targets],
                 group_id=f"{f.subject} · {attr} · {start}" if op=="transition" else "")
+    if review_fields:
+        row.update(status="review",review_fields=review_fields)
+        # Keep neighboring text distinct from evidence. This helps the author
+        # check a title when the quoted clause only mentions the targets.
+        row["review_context"]=cited_source[max(0,len(preceding)-160):len(preceding)+len(f.evidence)+160]
+        row["id"]+=fingerprint(refs)[:8]
+        row["unit_id"]="u"+row["id"][1:]
     if op=="end":
         origin=targets[0]["start_event"]
         row["range"]=(describe(origin)+" 起" if origin else "全局")+" 至 "+start+" 前"
@@ -437,7 +472,7 @@ def compare_claims(conn,pid,rows,known,state):
     warnings=[]
     seen=defaultdict(list)
     for row in rows:
-        if row["status"]!="ready" or row["node"] or row["operation"]=="line":
+        if row["status"] not in ("ready","review") or row["node"] or row["operation"] in ("line","rule"):
             continue
         attr=row["attribute"]
         key=(row["section"],row["subject"],attr,row.get("identity"))

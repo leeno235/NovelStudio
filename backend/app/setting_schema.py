@@ -169,6 +169,24 @@ def migrate_dialogue(conn):
         digest TEXT NOT NULL, authorization TEXT NOT NULL, receipt TEXT,
         PRIMARY KEY(project_id,submission_id),
         FOREIGN KEY(project_id,task_id) REFERENCES dialogue_tasks ON DELETE CASCADE)""")
+    # Also runs against a staged snapshot before restoration. No old rows are rewritten.
+    conn.execute("""CREATE TABLE IF NOT EXISTS relation_definitions (
+        project_id INTEGER NOT NULL, definition_id TEXT NOT NULL,
+        version INTEGER NOT NULL CHECK(version>0), name TEXT NOT NULL, meaning TEXT NOT NULL,
+        task_id TEXT NOT NULL, revision INTEGER NOT NULL, source_ref TEXT NOT NULL,
+        PRIMARY KEY(project_id,definition_id,version),
+        FOREIGN KEY(project_id,task_id,revision) REFERENCES dialogue_turns ON DELETE CASCADE)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS relation_instances (
+        project_id INTEGER NOT NULL, instance_id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version>0),
+        definition_id TEXT, definition_version INTEGER, relation_json TEXT NOT NULL,
+        task_id TEXT NOT NULL, revision INTEGER NOT NULL, item_id TEXT NOT NULL,
+        source_ref TEXT NOT NULL, evidence TEXT NOT NULL, quote_start INTEGER NOT NULL CHECK(quote_start>=0),
+        submission_id TEXT NOT NULL, approved_at TEXT NOT NULL,
+        PRIMARY KEY(project_id,instance_id,version),
+        UNIQUE(project_id,task_id,revision,item_id),
+        CHECK((definition_id IS NULL)=(definition_version IS NULL)),
+        FOREIGN KEY(project_id,definition_id,definition_version) REFERENCES relation_definitions,
+        FOREIGN KEY(project_id,task_id,revision) REFERENCES dialogue_turns ON DELETE CASCADE)""")
     conn.execute("""CREATE TABLE IF NOT EXISTS setting_sources (
         project_id INTEGER NOT NULL, setting_id INTEGER NOT NULL, version INTEGER NOT NULL,
         input_id INTEGER NOT NULL, source_ref TEXT NOT NULL, evidence TEXT NOT NULL,

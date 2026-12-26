@@ -1,10 +1,12 @@
 """Project, event, holder, source, history and backup isolation."""
+import json
 import sqlite3
 from contextlib import closing
 from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
 from backend.app import assist, database, settings, storage, storylines as lines, timeline
+from backend.app.relations import Relation, find_relations
 from backend.tests.test_time_review import Isolated
 
 
@@ -52,6 +54,43 @@ class StorylineRegression(Isolated):
         row = self.candidate("铜铃","持有人","接收人",self.joint,"世界观")
         return settings.review_candidate(1,row,start_event=self.joint,visibility="lines",
             storyline_ids=[self.right],holder_id=self.c,handover_from=sid,handover_version=1)
+
+    def test_holding_relation_keeps_confirmed_ids_sources_and_both_directions(self):
+        old = self.held()
+        settings.confirm_setting_changes(1, "transfer", self.transfer(old))
+        before, after = settings.list_settings(1, "世界观", attribute="持有人")
+        self.assertEqual((before["id"], after["handover_from"]), (old, old))
+        self.assertNotEqual(before["input_id"], after["input_id"])
+        records = []
+        for item, holder in ((before, self.a), (after, self.c)):
+            self.assertIn("relation", item)
+            relation = Relation.model_validate_json(json.dumps(item["relation"]))
+            self.assertEqual(relation.key.project_id, 1)
+            self.assertEqual(relation.key.instance_id, f"setting:{item['id']}")
+            self.assertEqual(relation.key.version, item["version"])
+            original, = [s for s in item["sources"] if s["input_id"] == item["input_id"]]
+            self.assertEqual(relation.source_ref, original["source_ref"])
+            self.assertEqual(relation.entities("物件"), (item["entity_id"],))
+            self.assertEqual(relation.entities("持有人"), (holder,))
+            self.assertEqual(relation.effects, ())
+            records.append(relation)
+        by_item = find_relations(records, project_id=1, entity_id=before["entity_id"], role="物件")
+        self.assertEqual(by_item, records)
+        for holder, expected in ((self.a, [records[0]]), (self.b, []), (self.c, [records[1]])):
+            self.assertEqual(find_relations(records, project_id=1, entity_id=holder, role="持有人"), expected)
+        self.assertEqual(settings.list_settings(2, "世界观"), [])
+        self.assertEqual(settings.list_settings(1, "世界观"), [before, after])
+        for pos, line in ((self.first, self.left), (self.end, self.right)):
+            result = self.query(self.scope(pos, line))
+            self.assertIn("铜铃", result["report"])
+            self.assertNotIn("source_ref", str(result))
+            self.assertNotIn("instance_id", str(result))
+
+    def test_unlinked_holder_text_does_not_bind_a_namesake(self):
+        self.save("笙", "持有人", "同名", self.first, section="世界观")
+        item, = settings.list_settings(1, "世界观")
+        self.assertIsNone(item["holder_id"])
+        self.assertNotIn("relation", item)
 
     def test_membership_same_name_cross_line_and_revision(self):
         self.rejects(self.save,"铜铃","持有人","同名",self.first,section="世界观",
