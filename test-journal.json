@@ -1,0 +1,52 @@
+{
+  "project": "Novel Studio",
+  "defaultLabel": "前后端回归测试",
+  "suites": [
+    {
+      "id": "backend",
+      "label": "后端单元测试",
+      "format": "unittest",
+      "argv": [
+        "@venv",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "backend/tests",
+        "-v"
+      ],
+      "aliases": {
+        "test_each_branch_can_reconstruct_past_and_current_holding_after_swap": "K6 · 交换后分别回查过去与当前持有"
+      }
+    },
+    {
+      "id": "frontend",
+      "label": "前端单元测试",
+      "format": "tap",
+      "argv": [
+        "@node",
+        "--test",
+        "--test-reporter=tap",
+        "apps/web/tests/*.test.mjs"
+      ]
+    },
+    {
+      "id": "parallel",
+      "default": false,
+      "label": "分线与历史回查",
+      "format": "unittest",
+      "argv": [
+        "@venv",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "backend.tests.test_parallel"
+      ],
+      "aliases": {
+        "test_each_branch_can_reconstruct_past_and_current_holding_after_swap": "K6 · 交换后分别回查过去与当前持有"
+      }
+    }
+  ]
+}

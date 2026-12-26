@@ -32,3 +32,10 @@ __pycache__/
 # System
 .DS_Store
 Thumbs.db
+
+# Local automated evidence and personal reviews
+/test-logs.local/
+
+# Local acceptance transcripts and command output. Publish reviewed reports only.
+/docs/验收/MVP2-2026122[0-2]*/*.json
+/docs/验收/MVP2-2026122[0-2]*/*.txt
