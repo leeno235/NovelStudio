@@ -13,6 +13,11 @@
 .ns .nsTasks .nsHint{width:100%;color:#5c6c61;line-height:1.55}
 
 .nsDialogue{color:#2b463b;overflow-wrap:anywhere}
+.nsReplyMeta{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:8px 0;color:#52655b;font-size:14px;line-height:1.6}
+.nsReplyMeta>small{font-size:12px;color:#5d7366}
+.nsReplyMeta>p,.nsReplyMeta>div{flex-basis:100%}
+.nsReplyMeta details{flex:1;min-width:0}
+.nsReplyMeta details p{font-size:13px;margin:6px 0}
 .nsDialogue .nsPick{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
 .nsDialogue .nsPick b{margin-right:auto}
 .nsDialogue .nsClaim,.nsDialogue .nsPreview{display:block;border-top:1px solid #d3e1d7;padding:10px 0;line-height:1.7;overflow:visible}
@@ -23,3 +28,40 @@
 .nsDialogue .nsDifference{background:#fcf1d6;padding:7px 10px;margin:6px 0;color:#714616;border-radius:6px}
 .nsDialogue .nsPreview{background:#e8f2ed;padding:12px;border-radius:8px}
 .nsDialogue [role=alert]{color:#963b24}
+.nsDialogue .nsOutcome{margin:0;padding:8px 12px;border-left:3px solid #759982;background:#edf5ef;color:#335845;line-height:1.6}
+.nsDialogue .nsRule{font-size:13px;overflow-wrap:anywhere;margin:8px 0;line-height:1.6}
+.nsDialogue .nsRule span{display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;background:#e5eee9;color:#315347;border-radius:5px}
+.nsDialogue .nsRule p{margin:4px 0}
+.nsDialogue .nsClause{border-left:2px solid #91aea1;padding:1px 10px;margin:6px 0}
+.nsDialogue .nsConclusion{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;margin:5px 0}
+.nsDialogue .nsConclusion span{margin:0}
+.nsDialogue .nsConclusion strong{color:#235c49}
+.nsDialogue .nsConclusion strong[data-value="false"]{color:#93402f}
+.nsDialogue .nsConclusion strong[data-value="null"]{color:#74551d}
+.nsDialogue .nsRule small{display:block;color:#485d55}
+.nsDialogue .nsTargets{margin:8px 0;padding:6px 10px;border:1px solid #c6dcd0;border-radius:8px;background:#f6faf7;color:#254936}
+.nsDialogue .nsTargets[data-changed=true]{border-color:#659579;background:#edf7ef}
+.nsDialogue .nsTargets summary{cursor:pointer;color:#23583d;font-weight:600}
+.nsDialogue .nsTargets fieldset{margin:8px 0 0;min-width:0;padding:6px 0 0;border:none;border-top:1px solid #c6dcd0}
+.nsDialogue .nsTargets legend{padding:0 6px 0 0;font-size:12px;color:#485d55}
+.nsDialogue .nsTargetOptions{display:flex;flex-wrap:wrap;gap:6px}
+.nsDialogue .nsTargets label{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border-radius:6px;line-height:1.5}
+.nsDialogue .nsTargetOptions label{background:#fff;border:1px solid #cedfd4}
+.nsDialogue .nsTargetOptions label:has(:checked){background:#e0f0e5;border-color:#75a58a}
+.nsDialogue .nsTargets input{flex:none;margin:2px 0 0}
+.nsDialogue .nsTargets .nsRepeated{margin-top:6px;background:#fff8e6;color:#64491c}
+.nsDialogue .nsTargets small,.nsDialogue .nsTargets button{margin-top:6px}
+.nsDialogue .nsTargets p[role=alert]{color:#973726}
+.nsDialogue .nsQuoteCheck{margin:8px 0;padding:8px 12px;border-left:3px solid #c59d49;background:#fff9e9;color:#64491c}
+.nsDialogue .nsQuoteCheck p{white-space:pre-wrap}
+.nsDialogue .nsBlocked{margin:8px 0;padding:8px 12px;border-left:3px solid #b15d47;background:#fff2ed;color:#803923;overflow-wrap:anywhere}
+.nsDialogue .nsBlocked p{margin:5px 0;white-space:pre-wrap}
+.nsDialogue .nsBlocked label,.nsDialogue .nsQuoteCheck label{display:flex;align-items:flex-start;gap:6px;cursor:pointer}
+.nsDialogue .nsBlocked input,.nsDialogue .nsQuoteCheck input{flex:none;margin-top:4px;accent-color:#285f49}
+.nsDialogue .nsPick button[aria-pressed=true]{background:#e0f0e5;border-color:#75a58a;color:#164e39;font-weight:600}
+.nsDialogue .nsMeaning{border-left:3px solid #5c8174;background:#eef5f1;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere}
+.nsDialogue .nsMeaning label{display:grid;gap:6px}
+.nsDialogue .nsMeaning select{min-width:0;width:100%;padding:6px 8px;color:#24483e;border:1px solid #a5bcb2;border-radius:6px;background:#fff;font:inherit}
+.nsDialogue .nsConditionReview,.nsDialogue .nsKeepText{margin:10px 0;padding:10px 12px;background:#fff9e9;border:1px solid #e3cf95;border-radius:8px;color:#64491c}
+.nsDialogue .nsConditionReview label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:600}
+.nsDialogue .nsConditionReview input{accent-color:#285f49;flex:none;width:16px;height:16px;margin:3px 0}

@@ -9,18 +9,26 @@ const labels={daily:"启动备份",manual:"手动备份",safety:"恢复前备份
 function size(n:number){return n>=1073741824?(n/1073741824).toFixed(1)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB"}
 function date(s:string){return s.replace(/^(....)(..)(..)-(..)(..)(..)$/,"$1-$2-$3 $4:$5:$6")}
 
+async function readStorage(signal?:AbortSignal):Promise<Info>{
+  const r=await apiFetch(url,{cache:"no-store",signal})
+  if(!r.ok)throw Error("无法读取存储状态")
+  return r.json()
+}
+
 export function StoragePanel(){
   const [info,setInfo]=useState<Info>()
   const [busy,setBusy]=useState(false)
   const [note,setNote]=useState("")
   const [selected,select]=useState<Backup>()
   const [confirm,setConfirm]=useState("")
-  async function load(){
-    const r=await apiFetch(url,{cache:"no-store"})
-    if(!r.ok)throw Error("无法读取存储状态")
-    setInfo(await r.json())
-  }
-  useEffect(()=>{void load().catch(()=>setNote("读取存储状态失败，请刷新。"))},[])
+  useEffect(()=>{
+    const controller=new AbortController()
+    const {signal}=controller
+    readStorage(signal).then(data=>{
+      if(!signal.aborted)setInfo(data)
+    }).catch(()=>{if(!signal.aborted)setNote("读取存储状态失败，请刷新。")})
+    return ()=>controller.abort()
+  },[])
   async function run(restore:boolean){
     setBusy(true);setNote("")
     try{
@@ -30,7 +38,7 @@ export function StoragePanel(){
       const data=await r.json()
       if(!r.ok)throw Error(data.detail||"操作失败")
       if(restore){window.location.reload();return}
-      await load()
+      setInfo(await readStorage())
       setNote("已创建备份，数据库完整性与关联检查通过。")
     }catch(e){setNote(e instanceof Error?e.message:"操作失败，请检查服务。")}
     finally{setBusy(false)}

@@ -7,6 +7,9 @@ import "./SettingWorkspace.css";
 type Grant={visibility?:"lines"|"shared"|"pending";storyline_ids?:number[];holder_id?:number;handover_from?:number;handover_version?:number}
 type Fact = RangeSpec & { holder_id?:number;storyline_id?:number; subject: string; attribute: string; value: string; version: number };
 type Coverage={temporal:number[];visible:number[];previous?:Coverage}
+type RemovalScope="value"|"attribute"
+type RemovalPreview={scope:RemovalScope;entity_id:number;review_ref:string
+  items:{id:number;subject:string;attribute:string;value:string;version:number;input_id:number;period:string}[]}
 function HolderCoverage({data,line,title}:{data:Coverage;line:Line;title:string}){
   const names=(ids:number[])=>ids.map(id=>labelOf(line,id)+" #"+id).join("、")||"无"
   return <details className="holderCoverage">
@@ -132,6 +135,7 @@ function Library({ line, focusId, base, revision, section, edit, refresh, locked
   const [retry, setRetry] = useState(0);
   const facts = useRead<SavedFact[]>(base + "/settings?section=" + encodeURIComponent(section) + "&by_entity=true&limit=11&offset=" + page * 10 + "&" + query, revision + retry);
   const [removing,setRemoving] = useState(false);
+  const [removal,setRemoval]=useState<{id:number;version:number;plan:RemovalPreview;checked:boolean}>()
   const [failure,setFailure] = useState("");
   const groups = new Map<number,SavedFact[]>();
   for(const fact of facts.data ?? []){
@@ -139,15 +143,25 @@ function Library({ line, focusId, base, revision, section, edit, refresh, locked
     rows.push(fact);
     groups.set(fact.entity_id,rows);
   }
-  async function remove(fact:SavedFact){
-    if(!window.confirm("确认删除「"+fact.subject+"」的「"+fact.attribute+"："+fact.value+"」？其他属性不变，原文和历史会保留。"))return;
-    setRemoving(true);setFailure("");
+  async function previewRemoval(fact:SavedFact,scope:RemovalScope){
+    setRemoving(true);setFailure("");setRemoval(undefined)
     try{
-      await request(base+"/settings/"+fact.id+"?expected_version="+fact.version,{method:"DELETE"});
-      if(facts.data?.length===1 && page>0)setPage(page-1);
-      refresh();
+      const plan=await request<RemovalPreview>(base+"/settings/"+fact.id+"/deletion-preview?expected_version="+fact.version+"&scope="+scope,{cache:"no-store"})
+      setRemoval({id:fact.id,version:fact.version,plan,checked:false})
     }catch(e){setFailure(message(e));setRetry(n=>n+1)}
     finally{setRemoving(false)}
+  }
+  async function remove(fact:SavedFact){
+    if(!removal?.checked||removal.id!==fact.id||removal.version!==fact.version||removal.plan.entity_id!==fact.entity_id)return
+    const {plan}=removal
+    setRemoving(true);setFailure("");
+    try{
+      const params=new URLSearchParams({expected_version:String(fact.version),scope:plan.scope,review_ref:plan.review_ref,confirmed:"true"})
+      await request(base+"/settings/"+fact.id+"?"+params,{method:"DELETE"});
+      if(facts.data?.length===plan.items.length && page>0)setPage(page-1);
+      refresh();
+    }catch(e){setFailure(message(e));setRetry(n=>n+1)}
+    finally{setRemoving(false);setRemoval(undefined)}
   }
   return <section id="entity-library" className="panel setting-panel">
     <h2>已生效的设定</h2>
@@ -174,8 +188,24 @@ function Library({ line, focusId, base, revision, section, edit, refresh, locked
         {rows.map(fact=><div className="setting-row" key={fact.id}>
           <div className="fact-line"><strong>{fact.attribute}</strong><p>{fact.value}</p>
             <button disabled={locked||removing} onClick={()=>edit(rows[0].entity_name+"的"+fact.attribute+"改为")}>修改</button>
-            <button disabled={locked||removing} onClick={()=>remove(fact)}>删除</button>
+            <button disabled={locked||removing} onClick={()=>void previewRemoval(fact,"value")}>删除</button>
           </div>
+          {removal?.id===fact.id&&removal.version===fact.version&&removal.plan.entity_id===fact.entity_id&&
+            <div className="setting-removal">
+              <strong>{fact.subject} · {fact.attribute} · {removal.plan.scope==="value"?"仅删除此值":"删除整个属性"}（{removal.plan.items.length} 项）</strong>
+              {removal.plan.items.map(r=><p key={r.id}>{r.value} · {r.period} · 命题 #{r.id} v{r.version} · 原文 #{r.input_id}</p>)}
+              <small>从正式资料中移除，保留原文及历史。只想结束生效时，请取消并选择「调整时间」。</small>
+              <button className="source-link" disabled={locked||removing}
+                onClick={()=>void previewRemoval(fact,removal.plan.scope==="value"?"attribute":"value")}>
+                {removal.plan.scope==="value"?"查看整个属性的删除范围":"改为仅删除此值"}</button>
+              <label><input type="checkbox" disabled={locked||removing} checked={removal.checked}
+                onChange={e=>setRemoval({...removal,checked:e.target.checked})}/> 我已核对全部受影响的记录和生效时间</label>
+              <div className="setting-actions">
+                <button className="secondary-button" disabled={removing} onClick={()=>setRemoval(undefined)}>取消</button>
+                <button className="confirm-removal" disabled={!removal.checked||locked||removing} onClick={()=>void remove(fact)}>
+                  {removal.plan.scope==="value"?"确认删除此值":"确认删除整个属性（"+removal.plan.items.length+" 项）"}</button>
+              </div>
+            </div>}
           <div className="timeScopeEdit">
             <button className="source-link timeTag" disabled={locked||removing||!line} onClick={()=>setMoving(fact)}>◷ {rangeName(fact,line)} · 调整时间</button>
           </div>

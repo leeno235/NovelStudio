@@ -73,6 +73,44 @@ const pageDescriptions: Record<string, string> = {
   设置: "管理工作空间与应用配置。",
 };
 
+async function fetchProjects(path: string, signal: AbortSignal): Promise<Project[]> {
+  const response = await apiFetch(`${API_BASE_URL}/api/${path}`, { signal });
+  if (!response.ok) throw new Error(`服务器返回错误：${response.status}`);
+  return response.json();
+}
+
+function useProjectList(path: "projects" | "trash/projects", enabled: boolean) {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  function refresh() {
+    setError("");
+    setLoading(true);
+  }
+
+  useEffect(() => {
+    if (!enabled || !loading) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetchProjects(path, signal)
+      .then(data => {
+        if (!signal.aborted) setProjects(data);
+      })
+      .catch(err => {
+        if (signal.aborted) return;
+        const fallback = path === "projects" ? "无法连接后端服务器" : "无法加载回收站";
+        setError(err instanceof Error ? err.message : fallback);
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [enabled, loading, path]);
+
+  return { projects, setProjects, loading, error, refresh };
+}
+
 function App() {
   const [home, setHome] = useState(true);
   const [scope, setScope] = useState(()=>Number(localStorage.getItem("novel.activeProject"))||0);
@@ -80,13 +118,13 @@ function App() {
   const [activePage, setActivePage] = useState("作品总览");
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const [trashProjects, setTrashProjects] = useState<Project[]>([]);
-  const [trashLoading, setTrashLoading] = useState(false);
-  const [trashError, setTrashError] = useState("");
+  const isOverview = !activeProject && activePage === "作品总览";
+  const isTrash = !activeProject && activePage === "回收站";
+  const { projects, setProjects, loading, error } = useProjectList("projects", true);
+  const {
+    projects: trashProjects, setProjects: setTrashProjects, loading: trashLoading,
+    error: trashError, refresh: refreshTrash,
+  } = useProjectList("trash/projects", !home && isTrash);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
@@ -107,75 +145,6 @@ function App() {
   } | null>(null);
   const [operationError, setOperationError] = useState("");
   const [processingAction, setProcessingAction] = useState(false);
-
-  // =========================
-  // 加载正常作品
-  // =========================
-
-  async function loadProjects() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await apiFetch(`${API_BASE_URL}/api/projects`);
-
-      if (!response.ok) {
-        throw new Error(`服务器返回错误：${response.status}`);
-      }
-
-      const data: Project[] = await response.json();
-      setProjects(data);
-    } catch (err) {
-      console.error("加载作品失败：", err);
-      setError(
-        err instanceof Error ? err.message : "无法连接后端服务器"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // =========================
-  // 加载回收站作品
-  // =========================
-
-  async function loadTrashProjects() {
-    try {
-      setTrashLoading(true);
-      setTrashError("");
-
-      const response = await apiFetch(
-        `${API_BASE_URL}/api/trash/projects`
-      );
-
-      if (!response.ok) {
-        throw new Error(`服务器返回错误：${response.status}`);
-      }
-
-      const data: Project[] = await response.json();
-      setTrashProjects(data);
-    } catch (err) {
-      console.error("加载回收站失败：", err);
-      setTrashError(
-        err instanceof Error ? err.message : "无法加载回收站"
-      );
-    } finally {
-      setTrashLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadProjects();
-  }, []);
-
-  useEffect(() => {
-    if (activePage === "回收站") {
-      loadTrashProjects();
-    }
-  }, [activePage]);
-
-  const isOverview = !activeProject && activePage === "作品总览";
-  const isTrash = !activeProject && activePage === "回收站";
 
   // =========================
   // 打开作品与返回总览
@@ -354,7 +323,7 @@ function App() {
       }
 
       if (activePage === "回收站") {
-        await loadTrashProjects();
+        refreshTrash();
       }
     } catch (err) {
       setOperationError(
@@ -521,7 +490,7 @@ function App() {
                 className={`nav-item ${
                   activePage === "回收站" ? "active" : ""
                 }`}
-                aria-label="回收站" onClick={() => setActivePage("回收站")}
+                aria-label="回收站" onClick={() => { setActivePage("回收站"); refreshTrash(); }}
               >
                 <span className="nav-icon">♲</span>
                 回收站
@@ -690,7 +659,7 @@ function App() {
 
               <button
                 className="secondary-button"
-                onClick={loadTrashProjects}
+                onClick={refreshTrash}
                 disabled={trashLoading}
               >
                 {trashLoading ? "正在刷新……" : "刷新列表"}

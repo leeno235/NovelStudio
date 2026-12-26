@@ -8,17 +8,17 @@ export function resumeMode(thread?:{view?:string;plain?:boolean}){
 }
 
 type TaskContext={
-  text:string;mode:string;restricted:boolean;selected:boolean;attached:boolean;localOnly:boolean;deepSeek?:boolean
+  mode:string;restricted:boolean;selected:boolean;attached:boolean;localOnly:boolean
 }
 
-export function conversationTask({text,mode,restricted,selected,attached,localOnly}:TaskContext){
+export function conversationTask({mode,restricted,selected,attached,localOnly}:TaskContext){
   if(mode==="对话")return mode
   if(restricted)return mode==="审查"?mode:"查询"
   if(selected)return mode
-  if(mode==="编排")return "对话"
+  if(mode==="编排"||mode==="补录")return "对话"
   if(mode!=="自动"||!localOnly)return mode
-  const lookup=/查询|查一下|谁持有|持有人|谁手里|交接依据|此刻交换|时间轴|时间线|已有设定|人物列表/
-  return attached&&lookup.test(text)?"查询":"对话"
+  // A read-only reference requests retrieval. Ollama needs an explicit query mode.
+  return attached?"查询":"对话"
 }
 
 type DraftScopes={

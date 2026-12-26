@@ -8,12 +8,37 @@ test("only author mode in the active project can propose timeline changes",()=>{
   assert.equal(conversationTask({...author,mode:"对话"}),"对话")
   assert.equal(conversationTask({...author,mode:"编排",restricted:true}),"查询")
   assert.equal(conversationTask({...author,mode:"编排",selected:false}),"对话")
+  assert.equal(conversationTask({...author,mode:"补录"}),"补录")
+  assert.equal(conversationTask({...author,mode:"补录",restricted:true}),"查询")
+  assert.equal(conversationTask({...author,mode:"补录",selected:false}),"对话")
   assert.equal(conversationTask({...author,text:"你好"}),"自动")
   assert.equal(conversationTask({...author,text:"此刻交换了什么？"}),"自动")
   assert.equal(conversationTask({...author,text:"你好",localOnly:false}),"自动")
 })
 
-test("DeepSeek author planning precedes local keyword routing, only in the active project",()=>{
+test("local automatic chat consults the referenced work regardless of phrasing",()=>{
+  const context={mode:"自动",selected:false,attached:true,localOnly:true,restricted:false}
+  for(const text of ["印章现在由谁持有？","印章现在在谁那儿？","她后来还住在原来的地方吗？","你好"]){
+    assert.equal(conversationTask({...context,text}),"查询",text)
+    assert.equal(conversationTask({...context,text,attached:false}),"对话")
+    assert.equal(conversationTask({...context,text,mode:"对话"}),"对话")
+    assert.equal(conversationTask({...context,text,localOnly:false}),"自动")
+  }
+})
+
+test("explicit mode and line restrictions take priority over automatic read-only lookup",()=>{
+  const context={mode:"自动",selected:false,attached:true,localOnly:true,restricted:false}
+  for(const mode of ["查询","审查","对话"]){
+    assert.equal(conversationTask({...context,mode}),mode)
+    assert.equal(conversationTask({...context,mode,restricted:true}),mode)
+  }
+  assert.equal(conversationTask({...context,mode:"编排"}),"对话")
+  assert.equal(conversationTask({...context,mode:"编排",restricted:true}),"查询")
+  assert.equal(conversationTask({...context,selected:true}),"自动")
+  assert.equal(conversationTask({...context,selected:true,restricted:true}),"查询")
+})
+
+test("DeepSeek author planning stays in the active project",()=>{
   const context={text:"帮我添加两条故事线",mode:"自动",selected:true,attached:true,localOnly:false,deepSeek:true}
   for(const text of ["帮我添加两条故事线","新建两条情节线","北线：一 → 二","金钥匙在哪"]){
     assert.equal(conversationTask({...context,text}),"自动")
